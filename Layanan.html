@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layanan Akademik - SIM-PRODI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #15803D;
+      --bg: #F0FDF4;
+      --text: #1F2937;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .navbar-prodi { background-color: var(--primary); }
+    .btn-prodi { background-color: var(--primary); color: #fff; }
+    .btn-prodi:hover { background-color: #166534; color: #fff; }
+    .card-custom {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(21, 128, 61, 0.08);
+    }
+    .nav-pills .nav-link.active { background-color: var(--primary); }
+    .nav-pills .nav-link { color: var(--primary); font-weight: 500; }
+    .badge-status-Menunggu { background-color: #F59E0B; color: #fff; }
+    .badge-status-Revisi { background-color: #0284C7; color: #fff; }
+    .badge-status-Ditolak { background-color: #DC2626; color: #fff; }
+    .badge-status-Disetujui { background-color: #15803D; color: #fff; }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(240, 253, 244, 0.75);
+      backdrop-filter: blur(2px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .loading-overlay.show { display: flex; }
+
+    @media print {
+      .no-print, .navbar, .nav-pills, .btn, .modal, #alertBox, #globalLoading { display: none !important; }
+      body { background: #fff !important; }
+      .card-custom { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="globalLoading" class="loading-overlay" aria-live="polite">
+    <div class="spinner-border text-success" role="status" style="width: 2.6rem; height: 2.6rem;"></div>
+    <div id="globalLoadingText" class="small fw-semibold text-success">Memproses...</div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark navbar-prodi shadow-sm mb-4">
+    <div class="container">
+      <span class="navbar-brand fw-semibold mb-0">
+        <i class="bi bi-journal-check me-2"></i>Layanan Akademik
+      </span>
+
+      <div id="guestBar" class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-light btn-sm" onclick="openLoginModal()">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Login
+        </button>
+        <button class="btn btn-light btn-sm text-success fw-semibold" onclick="openRegisterModal()">
+          <i class="bi bi-person-plus me-1"></i>Daftar
+        </button>
+      </div>
+
+      <div id="userBar" class="d-none align-items-center gap-2 text-white">
+        <span class="small" id="userInfoText"></span>
+        <button class="btn btn-outline-light btn-sm" onclick="logoutUser()">
+          <i class="bi bi-box-arrow-right me-1"></i>Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container pb-5">
+    <div id="alertBox" class="alert d-none alert-dismissible fade show" role="alert">
+      <span id="alertText"></span>
+      <button type="button" class="btn-close" onclick="hideAlert()"></button>
+    </div>
+
+    <ul class="nav nav-pills mb-3 gap-2" id="layananTabs" role="tablist">
+      <li class="nav-item" id="tabFormItem">
+        <button class="nav-link active" id="form-tab" data-bs-toggle="pill" data-bs-target="#tabForm" type="button">
+          <i class="bi bi-plus-circle me-1"></i>Ajukan Layanan
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="riwayat-tab" data-bs-toggle="pill" data-bs-target="#tabRiwayat" type="button" onclick="loadRiwayat()">
+          <i class="bi bi-clock-history me-1"></i><span id="riwayatTabLabel">Riwayat & Status</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Tab Form Pengajuan -->
+      <div class="tab-pane fade show active" id="tabForm">
+        <div class="card card-custom p-4">
+          <h5 class="fw-semibold mb-3 text-success">Form Pengajuan Layanan Akademik</h5>
+          <form id="formPengajuan" onsubmit="submitPengajuan(event)">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-medium">NIM</label>
+                <input type="text" class="form-control" id="inputNim" placeholder="Contoh: 24310001" required onblur="checkNimLookup()" />
+                <div id="nimFeedback" class="form-text"></div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">Nama Mahasiswa</label>
+                <input type="text" class="form-control bg-light" id="inputNamaMhs" placeholder="Terisi otomatis dari NIM" readonly />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">Jenis Layanan</label>
+                <select class="form-select" id="selectJenis" required onchange="showSyarat()">
+                  <option value="">-- Memuat jenis layanan... --</option>
+                </select>
+                <div id="infoSyarat" class="form-text text-success mt-1"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Keperluan</label>
+                <textarea class="form-control" id="inputKeperluan" rows="3" placeholder="Jelaskan keperluan pengajuan Anda..." required></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Link Dokumen Persyaratan (Google Drive)</label>
+                <input type="url" class="form-control" id="inputLampiranUrl" placeholder="https://drive.google.com/..." />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Atau Unggah File (PDF/Gambar)</label>
+                <input type="file" class="form-control" id="inputLampiranFile" accept=".pdf,.jpg,.jpeg,.png" />
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-prodi px-4" id="btnSubmitPengajuan">
+                  <i class="bi bi-send me-1"></i>Kirim Pengajuan
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab Riwayat / Verifikasi -->
+      <div class="tab-pane fade" id="tabRiwayat">
+        <div class="card card-custom p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-semibold mb-0 text-success" id="judulRiwayat">Daftar Pengajuan Layanan</h5>
+            <div class="d-flex gap-2 no-print">
+              <button class="btn btn-outline-dark btn-sm d-none" id="btnCetakLaporan" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>Cetak Laporan
+              </button>
+              <button class="btn btn-outline-success btn-sm" id="btnRefreshRiwayat" onclick="loadRiwayat()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>ID & Tanggal</th>
+                  <th>NIM</th>
+                  <th>Layanan & Keperluan</th>
+                  <th>Status</th>
+                  <th>Catatan / Hasil</th>
+                  <th class="text-center no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRiwayat">
+                <tr><td colspan="6" class="text-center text-muted py-4">Silakan login atau refresh untuk melihat data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Login -->
+  <div class="modal fade" id="modalLogin" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h6 class="modal-title fw-semibold">Login SIM-PRODI</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formLogin" onsubmit="handleLogin(event)">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-medium">Email / Username</label>
+              <input type="text" class="form-control" id="loginUsername" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-medium">Password</label>
+              <input type="password" class="form-control" id="loginPassword" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-prodi" id="btnLogin">Login</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Daftar -->
+  <div class="modal fade" id="modalRegister" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h6 class="modal-title fw-semibold">Daftar Akun Mahasiswa</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formRegister" onsubmit="handleRegister(event)">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-medium">Nama Lengkap</label>
+              <input type="text" class="form-control" id="regNama" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-medium">Email</label>
+              <input type="email" class="form-control" id="regEmail" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-medium">NIM (RefID)</label>
+              <input type="text" class="form-control" id="regRefId" placeholder="Contoh: 24310001" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-medium">Password</label>
+              <input type="password" class="form-control" id="regPassword" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-medium">Konfirmasi Password</label>
+              <input type="password" class="form-control" id="regKonfirmasi" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-prodi" id="btnRegister">Daftar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Verifikasi -->
+  <div class="modal fade" id="modalVerif" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h6 class="modal-title fw-semibold">Verifikasi Pengajuan</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitVerifikasi(event)">
+          <div class="modal-body">
+            <input type="hidden" id="verifId" />
+            <div class="mb-3">
+              <label class="form-label fw-medium">Keputusan Status</label>
+              <select class="form-select" id="verifStatus" required>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Revisi">Revisi</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-medium">Catatan Verifikasi</label>
+              <textarea class="form-control" id="verifCatatan" rows="3"></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-medium">Link Dokumen Hasil (Opsional)</label>
+              <input type="url" class="form-control" id="verifHasilUrl" placeholder="https://drive.google.com/..." />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-prodi" id="btnSimpanVerif">Simpan Keputusan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Revisi -->
+  <div class="modal fade" id="modalRevisi" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h6 class="modal-title fw-semibold">Perbaiki & Ajukan Kembali</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitRevisi(event)">
+          <div class="modal-body">
+            <input type="hidden" id="revisiId" />
+            <div class="mb-3">
+              <label class="form-label fw-medium">Keperluan (Diperbarui)</label>
+              <textarea class="form-control" id="revisiKeperluan" rows="3" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-medium">Link Lampiran Baru</label>
+              <input type="url" class="form-control" id="revisiLampiranUrl" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary" id="btnSimpanRevisi">Ajukan Kembali</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let currentUser = null;
+    let nimValid = false;
+    let jenisLayananData = [];
+    let modalLoginObj, modalRegisterObj, modalVerifObj, modalRevisiObj;
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type} alert-dismissible fade show`;
+      document.getElementById('alertText').textContent = msg;
+    }
+    function hideAlert() { document.getElementById('alertBox').classList.add('d-none'); }
+
+    function setGlobalLoading(show, text = 'Memproses...') {
+      const el = document.getElementById('globalLoading');
+      const txt = document.getElementById('globalLoadingText');
+      if (!el) return;
+      if (txt) txt.textContent = text;
+      el.classList.toggle('show', Boolean(show));
+    }
+
+    function setBtnLoading(btn, isLoading, loadingText, defaultHtml) {
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = defaultHtml || btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${loadingText}`;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = defaultHtml || btn.dataset.origHtml || btn.innerHTML;
+      }
+    }
+
+    function openLoginModal() { modalLoginObj.show(); }
+    function openRegisterModal() { modalRegisterObj.show(); }
+
+    function checkNimLookup() {
+      const nimEl = document.getElementById('inputNim');
+      const nim = nimEl.value.trim();
+      const namaEl = document.getElementById('inputNamaMhs');
+      const fb = document.getElementById('nimFeedback');
+      nimValid = false;
+      namaEl.value = '';
+      if (!nim) { fb.textContent = ''; return; }
+
+      fb.className = 'form-text text-muted';
+      fb.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memeriksa NIM...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.found) {
+            nimValid = true;
+            namaEl.value = res.nama || '';
+            fb.className = 'form-text text-success';
+            fb.textContent = 'NIM terdaftar.';
+          } else {
+            nimValid = false;
+            namaEl.value = '';
+            fb.className = 'form-text text-danger';
+            fb.textContent = 'NIM tidak terdaftar';
+            showAlert('NIM tidak terdaftar', 'warning');
+          }
+        })
+        .withFailureHandler(() => {
+          nimValid = false;
+          namaEl.value = '';
+          fb.className = 'form-text text-danger';
+          fb.textContent = 'Gagal memeriksa NIM.';
+        })
+        .lookupMahasiswaByNim(nim);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btnLogin');
+      setBtnLoading(btn, true, 'Memverifikasi...');
+      setGlobalLoading(true, 'Memverifikasi akun...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          currentUser = res.user;
+          sessionStorage.setItem('simprodi_user', JSON.stringify(currentUser));
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          modalLoginObj.hide();
+          document.getElementById('formLogin').reset();
+          applySessionUI();
+          showAlert(`Selamat datang, ${currentUser.name} (${currentUser.role}).`, 'success');
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message || 'Gagal login.', 'danger');
+        })
+        .loginUser({
+          username: document.getElementById('loginUsername').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      hideAlert();
+      const pass = document.getElementById('regPassword').value;
+      const conf = document.getElementById('regKonfirmasi').value;
+      if (pass !== conf) {
+        showAlert('Konfirmasi password tidak cocok.', 'danger');
+        return;
+      }
+      const btn = document.getElementById('btnRegister');
+      setBtnLoading(btn, true, 'Mendaftarkan...');
+      setGlobalLoading(true, 'Menyimpan pendaftaran...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          modalRegisterObj.hide();
+          document.getElementById('formRegister').reset();
+          showAlert(`Pendaftaran berhasil (${res.Email}). Silakan login.`, 'success');
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message || 'Gagal mendaftar.', 'danger');
+        })
+        .registerUser({
+          Nama: document.getElementById('regNama').value.trim(),
+          Email: document.getElementById('regEmail').value.trim(),
+          RefID: document.getElementById('regRefId').value.trim(),
+          Password: pass,
+          KonfirmasiPassword: conf,
+          Role: 'Mahasiswa'
+        });
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      sessionStorage.removeItem('simprodi_user');
+      document.getElementById('userBar').classList.add('d-none');
+      document.getElementById('guestBar').classList.remove('d-none');
+      document.getElementById('tabFormItem').classList.remove('d-none');
+      document.getElementById('btnCetakLaporan').classList.add('d-none');
+      document.getElementById('inputNim').readOnly = false;
+      document.getElementById('inputNim').value = '';
+      document.getElementById('inputNamaMhs').value = '';
+      document.getElementById('nimFeedback').textContent = '';
+      nimValid = false;
+      bootstrap.Tab.getOrCreateInstance(document.getElementById('form-tab')).show();
+    }
+
+    function applySessionUI() {
+      if (!currentUser) return;
+      document.getElementById('guestBar').classList.add('d-none');
+      const userBar = document.getElementById('userBar');
+      userBar.classList.remove('d-none');
+      userBar.classList.add('d-flex');
+      document.getElementById('userInfoText').textContent = `${currentUser.name} (${currentUser.role})`;
+
+      const isStaff = ['Admin', 'Dosen', 'Kaprodi'].includes(currentUser.role);
+      document.getElementById('btnCetakLaporan').classList.toggle('d-none', !isStaff);
+
+      if (currentUser.role === 'Mahasiswa') {
+        document.getElementById('tabFormItem').classList.remove('d-none');
+        if (currentUser.nim) {
+          document.getElementById('inputNim').value = currentUser.nim;
+          document.getElementById('inputNim').readOnly = true;
+          checkNimLookup();
+        }
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('form-tab')).show();
+      } else {
+        document.getElementById('tabFormItem').classList.add('d-none');
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('riwayat-tab')).show();
+        loadRiwayat();
+      }
+    }
+
+    function loadJenisPublic() {
+      const ctx = currentUser || { role: 'Mahasiswa', nim: '' };
+      google.script.run
+        .withSuccessHandler(data => {
+          jenisLayananData = data || [];
+          const sel = document.getElementById('selectJenis');
+          sel.innerHTML = '<option value="">-- Pilih Jenis Layanan --</option>';
+          jenisLayananData.forEach(j => {
+            sel.innerHTML += `<option value="${j.IDLayanan}">${j.NamaLayanan}</option>`;
+          });
+        })
+        .withFailureHandler(err => showAlert(err.message, 'danger'))
+        .getJenisLayanan(ctx);
+    }
+
+    function showSyarat() {
+      const id = document.getElementById('selectJenis').value;
+      const found = jenisLayananData.find(j => j.IDLayanan === id);
+      document.getElementById('infoSyarat').textContent = found ? `Syarat: ${found.SyaratDokumen}` : '';
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Menunggu Verifikasi') return `<span class="badge badge-status-Menunggu">${status}</span>`;
+      if (status === 'Revisi') return `<span class="badge badge-status-Revisi">${status}</span>`;
+      if (status === 'Ditolak') return `<span class="badge badge-status-Ditolak">${status}</span>`;
+      if (status === 'Disetujui') return `<span class="badge badge-status-Disetujui">${status}</span>`;
+      return `<span class="badge bg-secondary">${status || '-'}</span>`;
+    }
+
+    function loadRiwayat(doneCallback) {
+      const tbody = document.getElementById('tbodyRiwayat');
+      const user = currentUser || { role: 'Mahasiswa', nim: document.getElementById('inputNim').value.trim() };
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(rows => {
+          if (!rows || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data pengajuan.</td></tr>';
+          } else {
+            tbody.innerHTML = rows.map(r => {
+              let aksiHtml = '-';
+              if (currentUser && currentUser.role === 'Mahasiswa' && r.Status === 'Revisi') {
+                aksiHtml = `<button class="btn btn-sm btn-primary" onclick="openRevisi('${r.IDPengajuan}', \`${(r.Keperluan || '').replace(/`/g, '')}\`, '${r.Lampiran || ''}')">Perbaiki</button>`;
+              } else if (currentUser && ['Kaprodi', 'Admin'].includes(currentUser.role)) {
+                aksiHtml = `<button class="btn btn-sm btn-prodi" onclick="openVerif('${r.IDPengajuan}', '${r.Status}', \`${(r.Catatan || '').replace(/`/g, '')}\`, '${r.DokumenHasil || ''}')">Verifikasi</button>`;
+              }
+              const lampiranLink = r.Lampiran ? `<br><a href="${r.Lampiran}" target="_blank" class="small"><i class="bi bi-paperclip"></i> Lampiran</a>` : '';
+              const hasilLink = r.DokumenHasil ? `<br><a href="${r.DokumenHasil}" target="_blank" class="small text-success fw-medium"><i class="bi bi-file-earmark-check"></i> Dokumen Hasil</a>` : '';
+              return `
+                <tr>
+                  <td><div class="fw-semibold small">${r.IDPengajuan}</div><div class="text-muted small">${r.TanggalPengajuan}</div></td>
+                  <td class="small">${r.NIM}</td>
+                  <td><div class="fw-medium small">${r.NamaLayanan}</div><div class="text-muted small">${r.Keperluan || '-'}</div>${lampiranLink}</td>
+                  <td>${getStatusBadge(r.Status)}</td>
+                  <td class="small">${r.Catatan || '-'}${hasilLink}</td>
+                  <td class="text-center no-print">${aksiHtml}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+          if (typeof doneCallback === 'function') doneCallback();
+        })
+        .withFailureHandler(err => {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">${err.message}</td></tr>`;
+          if (typeof doneCallback === 'function') doneCallback();
+        })
+        .getRiwayatPengajuan(user);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitPengajuan(e) {
+      e.preventDefault();
+      hideAlert();
+      if (!nimValid) {
+        showAlert('NIM tidak terdaftar', 'danger');
+        return;
+      }
+      const btn = document.getElementById('btnSubmitPengajuan');
+      setBtnLoading(btn, true, 'Mengirim...');
+      setGlobalLoading(true, 'Mengirim pengajuan...');
+
+      const payload = {
+        NIM: document.getElementById('inputNim').value.trim(),
+        IDLayanan: document.getElementById('selectJenis').value,
+        Keperluan: document.getElementById('inputKeperluan').value.trim(),
+        Lampiran: document.getElementById('inputLampiranUrl').value.trim()
+      };
+
+      const fileInput = document.getElementById('inputLampiranFile');
+      if (fileInput.files.length > 0) {
+        const f = fileInput.files[0];
+        payload.lampiranName = f.name;
+        payload.lampiranMime = f.type;
+        payload.lampiranBase64 = await fileToBase64(f);
+      }
+
+      const actor = currentUser && currentUser.role === 'Mahasiswa'
+        ? currentUser
+        : { role: 'Mahasiswa', nim: payload.NIM, name: document.getElementById('inputNamaMhs').value };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(`Pengajuan berhasil dikirim dengan ID: ${res.IDPengajuan}`, 'success');
+          document.getElementById('formPengajuan').reset();
+          if (currentUser && currentUser.nim) {
+            document.getElementById('inputNim').value = currentUser.nim;
+            checkNimLookup();
+          } else {
+            document.getElementById('inputNamaMhs').value = '';
+            document.getElementById('nimFeedback').textContent = '';
+            nimValid = false;
+          }
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message, 'danger');
+        })
+        .createPengajuan(actor, payload);
+    }
+
+    function openVerif(id, status, catatan, hasilUrl) {
+      document.getElementById('verifId').value = id;
+      document.getElementById('verifStatus').value = ['Disetujui', 'Revisi', 'Ditolak'].includes(status) ? status : 'Disetujui';
+      document.getElementById('verifCatatan').value = catatan || '';
+      document.getElementById('verifHasilUrl').value = hasilUrl || '';
+      modalVerifObj.show();
+    }
+
+    function submitVerifikasi(e) {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btnSimpanVerif');
+      setBtnLoading(btn, true, 'Menyimpan verifikasi...');
+      setGlobalLoading(true, 'Memproses verifikasi...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading(btn, false);
+          modalVerifObj.hide();
+          showAlert(`Pengajuan ${res.IDPengajuan} diubah ke status: ${res.Status}`, 'success');
+          loadRiwayat(() => setGlobalLoading(false));
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message, 'danger');
+        })
+        .verifyPengajuan(currentUser, {
+          IDPengajuan: document.getElementById('verifId').value,
+          Status: document.getElementById('verifStatus').value,
+          Catatan: document.getElementById('verifCatatan').value.trim(),
+          DokumenHasil: document.getElementById('verifHasilUrl').value.trim()
+        });
+    }
+
+    function openRevisi(id, keperluan, lampiranUrl) {
+      document.getElementById('revisiId').value = id;
+      document.getElementById('revisiKeperluan').value = keperluan || '';
+      document.getElementById('revisiLampiranUrl').value = lampiranUrl || '';
+      modalRevisiObj.show();
+    }
+
+    function submitRevisi(e) {
+      e.preventDefault();
+      hideAlert();
+      const btn = document.getElementById('btnSimpanRevisi');
+      setBtnLoading(btn, true, 'Mengirim revisi...');
+      setGlobalLoading(true, 'Mengirim ulang pengajuan...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading(btn, false);
+          modalRevisiObj.hide();
+          showAlert(`Pengajuan ${res.IDPengajuan} diajukan kembali.`, 'success');
+          loadRiwayat(() => setGlobalLoading(false));
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message, 'danger');
+        })
+        .resubmitPengajuan(currentUser, {
+          IDPengajuan: document.getElementById('revisiId').value,
+          Keperluan: document.getElementById('revisiKeperluan').value.trim(),
+          Lampiran: document.getElementById('revisiLampiranUrl').value.trim()
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      modalLoginObj = new bootstrap.Modal(document.getElementById('modalLogin'));
+      modalRegisterObj = new bootstrap.Modal(document.getElementById('modalRegister'));
+      modalVerifObj = new bootstrap.Modal(document.getElementById('modalVerif'));
+      modalRevisiObj = new bootstrap.Modal(document.getElementById('modalRevisi'));
+
+      loadJenisPublic();
+
+      const saved = sessionStorage.getItem('simprodi_user');
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          applySessionUI();
+        } catch (e) {
+          sessionStorage.removeItem('simprodi_user');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
