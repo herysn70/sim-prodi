@@ -1,1 +1,472 @@
+/**
+ * ============================================================
+ * MODUL LAYANAN AKADEMIK - KELOMPOK 2 (SIM-PRODI)
+ * Database: DB_PRODI_SI (Google Spreadsheet)
+ * Sheet: JenisLayanan, Pengajuan, Mahasiswa, Users
+ * ============================================================
+ */
 
+const LAYANAN_CONFIG = {
+  SHEET_JENIS: 'JenisLayanan',
+  SHEET_PENGAJUAN: 'Pengajuan',
+  SHEET_MAHASISWA: 'Mahasiswa',
+  SHEET_USERS: 'Users',
+  DEFAULT_SPREADSHEET_ID: '1MZoospM7B_SAhC6Tgpm6i1hjyjjqPouF1R1SAG5fF0o',
+  DRIVE_FOLDER_LAMPIRAN: '1rqgYc5o9qgt44LyZ4vLTn4sDo4MFYfYv',
+  DRIVE_FOLDER_HASIL: '15yroSqJwl46QNuXw-B7ynaMlaJYDBgR4'
+};
+
+function doGet(e) {
+  return HtmlService.createTemplateFromFile('Layanan')
+    .evaluate()
+    .setTitle('Layanan Akademik - SIM-PRODI AMIK Taruna')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function getDbSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const ssId = props.getProperty('SPREADSHEET_ID') || LAYANAN_CONFIG.DEFAULT_SPREADSHEET_ID;
+  return SpreadsheetApp.openById(ssId);
+}
+
+function assertRole_(sessionUser, allowedRoles) {
+  if (!sessionUser || !sessionUser.role || !allowedRoles.includes(sessionUser.role)) {
+    throw new Error('Akses ditolak: Anda tidak memiliki hak akses untuk aksi ini.');
+  }
+}
+
+function isNimExists_(ss, nim) {
+  const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_MAHASISWA);
+  if (!sheet) return true;
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return true;
+  const headers = data[0].map(h => String(h).trim());
+  const idxNim = headers.indexOf('NIM');
+  const col = idxNim >= 0 ? idxNim : 0;
+  return data.slice(1).some(r => String(r[col] || '').trim() === String(nim).trim());
+}
+
+/**
+ * Cek NIM di sheet Mahasiswa untuk auto-fill Nama (readonly)
+ */
+function lookupMahasiswaByNim(nim) {
+  const cleanNim = String(nim || '').trim();
+  if (!cleanNim) return { found: false, nama: '', message: '' };
+
+  const ss = getDbSpreadsheet_();
+  const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_MAHASISWA);
+  if (!sheet) return { found: false, nama: '', message: 'NIM tidak terdaftar' };
+
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) return { found: false, nama: '', message: 'NIM tidak terdaftar' };
+
+  const headers = rows[0].map(h => String(h).trim());
+  const idxNim = headers.indexOf('NIM');
+  const idxNama = headers.indexOf('Nama');
+  const idxStatus = headers.indexOf('Status');
+
+  for (let i = 1; i < rows.length; i++) {
+    const rNim = String(rows[i][idxNim >= 0 ? idxNim : 0] || '').trim();
+    if (rNim === cleanNim) {
+      const status = idxStatus >= 0 ? String(rows[i][idxStatus] || 'Aktif').trim() : 'Aktif';
+      if (status.toLowerCase() !== 'aktif') {
+        return { found: false, nama: '', message: 'NIM tidak terdaftar' };
+      }
+      return {
+        found: true,
+        nim: rNim,
+        nama: idxNama >= 0 ? String(rows[i][idxNama] || '').trim() : ''
+      };
+    }
+  }
+  return { found: false, nama: '', message: 'NIM tidak terdaftar' };
+}
+
+/**
+ * Login berdasarkan sheet Users (Email / UserID / RefID + Password)
+ */
+function loginUser(credentials) {
+  const identifier = String((credentials && credentials.username) || '').trim();
+  const password = String((credentials && credentials.password) || '').trim();
+  if (!identifier || !password) throw new Error('Email/Username dan password wajib diisi.');
+
+  const ss = getDbSpreadsheet_();
+  const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_USERS);
+  if (!sheet) throw new Error('Worksheet Users tidak ditemukan.');
+
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) throw new Error('Data Users kosong.');
+
+  const headers = rows[0].map(h => String(h).trim());
+  const idxId = headers.indexOf('UserID');
+  const idxNama = headers.indexOf('Nama');
+  const idxEmail = headers.indexOf('Email');
+  const idxPass = headers.indexOf('Password');
+  const idxRole = headers.indexOf('Role');
+  const idxRef = headers.indexOf('RefID');
+  const idxStatus = headers.indexOf('Status');
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const userId = idxId >= 0 ? String(r[idxId] || '').trim() : '';
+    const email = idxEmail >= 0 ? String(r[idxEmail] || '').trim() : '';
+    const pass = idxPass >= 0 ? String(r[idxPass] || '').trim() : '';
+    const role = idxRole >= 0 ? String(r[idxRole] || '').trim() : 'Mahasiswa';
+    const refId = idxRef >= 0 ? String(r[idxRef] || '').trim() : '';
+    const status = idxStatus >= 0 ? String(r[idxStatus] || 'Aktif').trim() : 'Aktif';
+    const nama = idxNama >= 0 ? String(r[idxNama] || '').trim() : email;
+
+    const matchId =
+      identifier.toLowerCase() === email.toLowerCase() ||
+      (userId && identifier.toLowerCase() === userId.toLowerCase()) ||
+      (refId && identifier.toLowerCase() === refId.toLowerCase());
+
+    if (!matchId) continue;
+    if (status.toLowerCase() !== 'aktif') throw new Error('Akun tidak aktif.');
+    if (password !== pass) throw new Error('Password salah.');
+
+    return {
+      ok: true,
+      user: {
+        userId: userId,
+        email: email,
+        name: nama,
+        role: role,
+        nim: role === 'Mahasiswa' ? (refId || identifier) : ''
+      }
+    };
+  }
+  throw new Error('Akun tidak ditemukan atau password salah.');
+}
+
+/**
+ * Daftar akun baru ke sheet Users (dengan konfirmasi password)
+ */
+function registerUser(payload) {
+  const nama = String((payload && payload.Nama) || '').trim();
+  const email = String((payload && payload.Email) || '').trim();
+  const password = String((payload && payload.Password) || '').trim();
+  const konfirmasi = String((payload && payload.KonfirmasiPassword) || '').trim();
+  const refId = String((payload && payload.RefID) || '').trim();
+  const role = String((payload && payload.Role) || 'Mahasiswa').trim();
+
+  if (!nama || !email || !password || !konfirmasi) {
+    throw new Error('Semua kolom pendaftaran wajib diisi.');
+  }
+  if (password !== konfirmasi) {
+    throw new Error('Konfirmasi password tidak cocok.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getDbSpreadsheet_();
+    const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_USERS);
+    if (!sheet) throw new Error('Worksheet Users tidak ditemukan.');
+
+    const rows = sheet.getDataRange().getValues();
+    const headers = rows[0].map(h => String(h).trim());
+    const idxEmail = headers.indexOf('Email');
+
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][idxEmail] || '').trim().toLowerCase() === email.toLowerCase()) {
+        throw new Error('Email sudah terdaftar.');
+      }
+    }
+
+    const userId = 'USR' + String(rows.length).padStart(3, '0');
+    const allowedRole = ['Mahasiswa'].includes(role) ? role : 'Mahasiswa';
+
+sheet.appendRow([
+      userId,
+      nama,
+      email,
+      password,
+      allowedRole,
+      refId,
+      'Aktif'
+    ]);
+
+    if (allowedRole === 'Mahasiswa' && refId) {
+      const mhsSheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_MAHASISWA);
+      if (mhsSheet) {
+        const mhsRows = mhsSheet.getDataRange().getValues();
+        const mhsHeaders = mhsRows[0].map(h => String(h).trim());
+        const idxNim = mhsHeaders.indexOf('NIM');
+        const nimCol = idxNim >= 0 ? idxNim : 0;
+        const exists = mhsRows.slice(1).some(r => String(r[nimCol] || '').trim() === refId);
+        if (!exists) {
+          mhsSheet.appendRow([refId, nama, email, '', '', '', '', 'Aktif']);
+        }
+      }
+    }
+
+    return { ok: true, UserID: userId, Email: email, Role: allowedRole };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Mengambil daftar Jenis Layanan aktif
+ */
+function getJenisLayanan(sessionUser) {
+  assertRole_(sessionUser, ['Admin', 'Kaprodi', 'Dosen', 'Mahasiswa']);
+  const ss = getDbSpreadsheet_();
+  const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_JENIS);
+  if (!sheet) throw new Error('Worksheet JenisLayanan tidak ditemukan.');
+
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return [];
+
+  const headers = values[0].map(h => String(h).trim());
+  const idxStatus = headers.indexOf('Status');
+
+  return values.slice(1)
+    .filter(r => r[0] && String(idxStatus >= 0 ? r[idxStatus] : 'Aktif').trim().toLowerCase() === 'aktif')
+    .map(r => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = r[i]);
+      return obj;
+    });
+}
+
+/**
+ * Mengambil riwayat pengajuan:
+ * - Mahasiswa (sudah login): hanya miliknya sendiri
+ * - Admin / Kaprodi / Dosen: semua pengajuan
+ */
+function getRiwayatPengajuan(sessionUser) {
+  assertRole_(sessionUser, ['Admin', 'Kaprodi', 'Dosen', 'Mahasiswa']);
+  const ss = getDbSpreadsheet_();
+  const sheetPengajuan = ss.getSheetByName(LAYANAN_CONFIG.SHEET_PENGAJUAN);
+  const sheetJenis = ss.getSheetByName(LAYANAN_CONFIG.SHEET_JENIS);
+  if (!sheetPengajuan) throw new Error('Worksheet Pengajuan tidak ditemukan.');
+
+  const jenisMap = {};
+  if (sheetJenis) {
+    const jValues = sheetJenis.getDataRange().getValues();
+    const jHeaders = jValues[0].map(h => String(h).trim());
+    const idxId = jHeaders.indexOf('IDLayanan');
+    const idxNama = jHeaders.indexOf('NamaLayanan');
+    jValues.slice(1).forEach(r => {
+      const id = r[idxId >= 0 ? idxId : 0];
+      if (id) jenisMap[String(id)] = r[idxNama >= 0 ? idxNama : 1];
+    });
+  }
+
+  const values = sheetPengajuan.getDataRange().getValues();
+  if (values.length <= 1) return [];
+
+  const headers = values[0].map(h => String(h).trim());
+  const tz = Session.getScriptTimeZone();
+
+  let list = values.slice(1)
+    .filter(r => r[0])
+    .map(r => {
+      const obj = {};
+      headers.forEach((h, i) => {
+        const val = r[i];
+        obj[h] = val instanceof Date ? Utilities.formatDate(val, tz, 'yyyy-MM-dd') : val;
+      });
+      obj.NamaLayanan = jenisMap[String(obj.IDLayanan)] || obj.IDLayanan;
+      return obj;
+    });
+
+  if (sessionUser.role === 'Mahasiswa') {
+    const myNim = String(sessionUser.nim || '').trim();
+    if (myNim) {
+      list = list.filter(item => String(item.NIM).trim() === myNim);
+    } else {
+      return [];
+    }
+  }
+
+  return list.reverse();
+}
+
+/**
+ * Mahasiswa membuat pengajuan layanan baru
+ */
+function createPengajuan(sessionUser, payload) {
+  assertRole_(sessionUser, ['Mahasiswa']);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getDbSpreadsheet_();
+    const nim = String((payload && payload.NIM) || (sessionUser && sessionUser.nim) || '').trim();
+    if (!nim) throw new Error('NIM wajib diisi.');
+    if (!isNimExists_(ss, nim)) {
+      throw new Error('NIM tidak terdaftar di worksheet Mahasiswa.');
+    }
+
+    const jenisList = getJenisLayanan(sessionUser);
+    const validJenis = jenisList.some(j => String(j.IDLayanan) === String(payload.IDLayanan));
+    if (!validJenis) throw new Error('Jenis layanan tidak valid.');
+
+    const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_PENGAJUAN);
+    const now = new Date();
+    const tz = Session.getScriptTimeZone();
+    const tanggal = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+    const idPengajuan = 'PGJ-' + Utilities.formatDate(now, tz, 'yyyyMMdd-HHmmss');
+
+    let lampiranUrl = payload.Lampiran || '';
+    if (payload.lampiranBase64 && payload.lampiranName) {
+      lampiranUrl = saveBase64ToDrive_(
+        LAYANAN_CONFIG.DRIVE_FOLDER_LAMPIRAN,
+        payload.lampiranName,
+        payload.lampiranMime,
+        payload.lampiranBase64
+      );
+    }
+
+    sheet.appendRow([
+      idPengajuan,
+      tanggal,
+      nim,
+      payload.IDLayanan,
+      payload.Keperluan || '',
+      lampiranUrl,
+      'Menunggu Verifikasi',
+      '',
+      '',
+      '',
+      ''
+    ]);
+
+    return { ok: true, IDPengajuan: idPengajuan, Status: 'Menunggu Verifikasi' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Mahasiswa mengajukan ulang data yang berstatus Revisi
+ */
+function resubmitPengajuan(sessionUser, payload) {
+  assertRole_(sessionUser, ['Mahasiswa']);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getDbSpreadsheet_();
+    const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_PENGAJUAN);
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0].map(h => String(h).trim());
+
+    const idxId = headers.indexOf('IDPengajuan');
+    const idxNim = headers.indexOf('NIM');
+    const idxKeperluan = headers.indexOf('Keperluan');
+    const idxLampiran = headers.indexOf('Lampiran');
+    const idxStatus = headers.indexOf('Status');
+    const idxTgl = headers.indexOf('TanggalPengajuan');
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][idxId]) === String(payload.IDPengajuan)) {
+        if (String(data[i][idxNim]).trim() !== String(sessionUser.nim || '').trim()) {
+          throw new Error('Anda hanya dapat merevisi pengajuan milik sendiri.');
+        }
+        if (String(data[i][idxStatus]) !== 'Revisi') {
+          throw new Error('Hanya pengajuan berstatus Revisi yang dapat diajukan kembali.');
+        }
+
+        const rowNum = i + 1;
+        let lampiranUrl = data[i][idxLampiran];
+        if (payload.lampiranBase64 && payload.lampiranName) {
+          lampiranUrl = saveBase64ToDrive_(
+            LAYANAN_CONFIG.DRIVE_FOLDER_LAMPIRAN,
+            payload.lampiranName,
+            payload.lampiranMime,
+            payload.lampiranBase64
+          );
+        } else if (payload.Lampiran) {
+          lampiranUrl = payload.Lampiran;
+        }
+
+        const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        sheet.getRange(rowNum, idxTgl + 1).setValue(today);
+        sheet.getRange(rowNum, idxKeperluan + 1).setValue(payload.Keperluan || data[i][idxKeperluan]);
+        sheet.getRange(rowNum, idxLampiran + 1).setValue(lampiranUrl);
+        sheet.getRange(rowNum, idxStatus + 1).setValue('Menunggu Verifikasi');
+
+        return { ok: true, IDPengajuan: payload.IDPengajuan, Status: 'Menunggu Verifikasi' };
+      }
+    }
+    throw new Error('IDPengajuan tidak ditemukan.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Kaprodi / Admin memverifikasi pengajuan
+ */
+function verifyPengajuan(sessionUser, payload) {
+  assertRole_(sessionUser, ['Kaprodi', 'Admin']);
+
+  const allowedStatus = ['Revisi', 'Ditolak', 'Disetujui'];
+  if (!allowedStatus.includes(payload.Status)) {
+    throw new Error('Status verifikasi tidak valid.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getDbSpreadsheet_();
+    const sheet = ss.getSheetByName(LAYANAN_CONFIG.SHEET_PENGAJUAN);
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0].map(h => String(h).trim());
+
+    const idxId = headers.indexOf('IDPengajuan');
+    const idxStatus = headers.indexOf('Status');
+    const idxCatatan = headers.indexOf('Catatan');
+    const idxVerifikator = headers.indexOf('Verifikator');
+    const idxTglVerif = headers.indexOf('TanggalVerifikasi');
+    const idxDokHasil = headers.indexOf('DokumenHasil');
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][idxId]) === String(payload.IDPengajuan)) {
+        const rowNum = i + 1;
+        const tglVerif = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+
+        let dokHasilUrl = data[i][idxDokHasil];
+        if (payload.hasilBase64 && payload.hasilName) {
+          dokHasilUrl = saveBase64ToDrive_(
+            LAYANAN_CONFIG.DRIVE_FOLDER_HASIL,
+            payload.hasilName,
+            payload.hasilMime,
+            payload.hasilBase64
+          );
+        } else if (payload.DokumenHasil) {
+          dokHasilUrl = payload.DokumenHasil;
+        }
+
+        sheet.getRange(rowNum, idxStatus + 1).setValue(payload.Status);
+        sheet.getRange(rowNum, idxCatatan + 1).setValue(payload.Catatan || '');
+        sheet.getRange(rowNum, idxVerifikator + 1).setValue(sessionUser.name || sessionUser.role);
+        sheet.getRange(rowNum, idxTglVerif + 1).setValue(tglVerif);
+        if (dokHasilUrl && idxDokHasil >= 0) {
+          sheet.getRange(rowNum, idxDokHasil + 1).setValue(dokHasilUrl);
+        }
+
+        return { ok: true, IDPengajuan: payload.IDPengajuan, Status: payload.Status };
+      }
+    }
+    throw new Error('IDPengajuan tidak ditemukan.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveBase64ToDrive_(folderId, fileName, mimeType, base64Data) {
+  if (!folderId) {
+    throw new Error('Folder ID Google Drive belum diisi di LAYANAN_CONFIG.');
+  }
+  const folder = DriveApp.getFolderById(folderId);
+  const bytes = Utilities.base64Decode(base64Data);
+  const blob = Utilities.newBlob(bytes, mimeType || 'application/pdf', fileName || 'dokumen.pdf');
+  const file = folder.createFile(blob);
+  return file.getUrl();
+}
