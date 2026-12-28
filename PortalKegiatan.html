@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Event Kampus — AMIK Taruna Probolinggo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --emerald: #006837;
+      --emerald-dark: #004d29;
+      --emerald-soft: #e8f5ee;
+      --emerald-tint: #f0f9f4;
+      --emerald-border: #bbf7d0;
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --slate-bg: #f1f5f9;
+      --slate-text: #475569;
+      --red: #dc2626;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    button, input, select { font-family: inherit; font-size: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Navbar */
+    .topbar {
+      background: var(--emerald);
+      color: #ffffff;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--emerald-dark);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .brand > div:last-child { min-width: 0; flex: 1; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #d1fae5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-search { flex: 1; max-width: 340px; position: relative; }
+    .topbar-search input {
+      width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12); color: #ffffff; outline: none;
+    }
+    .topbar-search input::placeholder { color: #d1fae5; }
+    .topbar-search input:focus { background: rgba(255, 255, 255, 0.2); border-color: #ffffff; }
+    .topbar-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #d1fae5; pointer-events: none; }
+
+    .topbar-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      background: transparent; border: none; color: #d1fae5;
+      padding: 7px 12px; border-radius: var(--radius-sm);
+      cursor: pointer; font-weight: 500; font-size: 13px;
+    }
+    .nav-link:hover, .nav-link.active { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0;
+    }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: #ffffff;
+      color: var(--emerald); font-weight: 700; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-meta { line-height: 1.15; }
+    .user-name { font-size: 12px; font-weight: 600; color: #ffffff; }
+    .user-role { font-size: 10.5px; color: #d1fae5; }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px 48px; }
+    .hidden { display: none !important; }
+
+    /* Hero */
+    .hero-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; margin-bottom: 20px;
+    }
+    .hero-title { font-size: 21px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .hero-sub { font-size: 13px; color: var(--text-muted); }
+    .hero-metrics { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 12px; flex-shrink: 0; }
+    .metric-box { background: var(--emerald-tint); border: 1px solid var(--emerald-border); border-radius: var(--radius-sm); padding: 10px 14px; text-align: center; }
+    .metric-label { font-size: 11px; color: var(--emerald-dark); font-weight: 600; }
+    .metric-val { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; color: var(--emerald); line-height: 1.2; margin-top: 2px; }
+
+    .portal-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+    .portal-grid > * { min-width: 0; }
+
+    /* Filter Tabs */
+    .filter-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .tab-btn.active { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+
+    /* Event Cards */
+    .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .event-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; min-width: 0; max-width: 100%;
+    }
+    .event-card:hover { border-color: var(--emerald); }
+    .event-thumb { width: 100%; height: 168px; background: var(--emerald-soft); border-bottom: 1px solid var(--border); overflow: hidden; }
+    .event-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .event-thumb-fallback {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: var(--emerald); background: var(--emerald-tint);
+      padding: 16px; text-align: center; font-weight: 600; font-size: 12.5px;
+    }
+    .event-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; min-width: 0; }
+    .event-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-text); }
+    .event-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; }
+    .event-meta { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text-muted); min-width: 0; }
+    .event-meta > div { overflow-wrap: anywhere; word-break: break-word; }
+    .event-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .peserta-chip { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13px;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--emerald); color: #ffffff; }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-soft { background: var(--emerald-soft); color: var(--emerald-dark); border-color: var(--emerald-border); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Sidebar */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .panel + .panel { margin-top: 16px; }
+    .panel-title { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+    .chart-wrap { position: relative; height: 170px; margin-bottom: 14px; }
+    .chart-wrap-donut { position: relative; height: 160px; }
+
+    .schedule-list { display: flex; flex-direction: column; gap: 10px; }
+    .schedule-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .schedule-item:hover { border-color: var(--emerald); background: var(--emerald-tint); }
+    .date-box {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      color: var(--emerald-dark); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.1;
+    }
+    .date-day { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; }
+    .date-mon { font-size: 10px; font-weight: 600; text-transform: uppercase; }
+    .schedule-info { min-width: 0; flex: 1; }
+    .schedule-title { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .schedule-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60; display: flex; justify-content: flex-end; }
+    .drawer { width: 100%; max-width: 620px; height: 100%; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-header { background: var(--emerald); color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-banner { width: 100%; height: 210px; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden; background: var(--emerald-tint); }
+    .drawer-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column; }
+    .gallery-thumb { height: 120px; background: var(--emerald-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-info { padding: 8px 10px; font-weight: 600; font-size: 12px; }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #f8fafc; text-align: left; padding: 10px 12px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+
+    .mobile-bottom-nav { display: none; }
+    .mobile-search-box { display: none; margin-bottom: 12px; }
+
+    @media (max-width: 1024px) {
+      .portal-grid { grid-template-columns: 1fr; }
+      .hero-bar { flex-direction: column; align-items: stretch; gap: 14px; }
+      .hero-metrics { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .topbar { padding: 0 14px; height: 58px; }
+      .topbar-nav, .user-meta, .topbar-search { display: none; }
+      .mobile-search-box { display: block; }
+      .container { padding: 14px 14px 82px; }
+      .hero-bar { padding: 14px; gap: 12px; }
+      .hero-title { font-size: 18px; }
+      .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+      .event-grid { grid-template-columns: 1fr; gap: 10px; }
+      .event-card { flex-direction: row; align-items: stretch; }
+      .event-thumb { width: 112px; height: auto; min-height: 112px; border-bottom: none; border-right: 1px solid var(--border); flex-shrink: 0; }
+      .event-body { padding: 10px 12px; gap: 5px; }
+      .event-title { font-size: 14px; }
+      .event-footer { padding-top: 6px; }
+
+      .mobile-bottom-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+        background: var(--surface); border-top: 1px solid var(--border); z-index: 50;
+      }
+      .m-nav-btn {
+        background: transparent; border: none; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 3px; font-size: 11px;
+        font-weight: 500; color: var(--text-muted); cursor: pointer;
+      }
+      .m-nav-btn.active { color: var(--emerald); font-weight: 700; }
+    }
+    @media (max-width: 420px) {
+      .container { padding: 12px 12px 82px; }
+      .hero-title { font-size: 16.5px; }
+      .event-thumb { width: 92px; }
+      .event-title { font-size: 13.5px; }
+      .metric-val { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">AMIK TARUNA PROBOLINGGO</div>
+        <div class="brand-sub">Green Campus – Great Future</div>
+      </div>
+    </div>
+
+    <div class="topbar-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Cari kegiatan kampus..." oninput="handleSearch(this.value)" />
+    </div>
+
+    <nav class="topbar-nav" id="portalNavLinks">
+      <button class="nav-link active" data-pnav="beranda" onclick="setPortalNav('beranda')">Beranda</button>
+      <button class="nav-link" data-pnav="semua" onclick="setPortalNav('semua')">Semua Kegiatan</button>
+      <button class="nav-link" data-pnav="jadwal" onclick="setPortalNav('jadwal')">Jadwal</button>
+      <button class="nav-link" data-pnav="arsip" onclick="setPortalNav('arsip')">Arsip</button>
+      <button class="nav-link" data-pnav="statistik" onclick="setPortalNav('statistik')">Statistik</button>
+    </nav>
+
+    <div class="user-pill">
+      <div class="user-avatar" id="userAvatar">PB</div>
+      <div class="user-meta">
+        <div class="user-name" id="userName">Portal Publik</div>
+        <div class="user-role" id="userRole">Mahasiswa / Tamu</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="mobile-search-box">
+      <input type="text" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fff;" placeholder="Cari kegiatan kampus..." oninput="handleSearch(this.value)" />
+    </div>
+
+    <section class="hero-bar">
+      <div>
+        <h1 class="hero-title">Eksplorasi Kegiatan Kampus AMIK Taruna Probolinggo</h1>
+        <p class="hero-sub">Informasi agenda akademik, seminar, kuliah tamu, workshop, dan aksi lingkungan kampus.</p>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-box"><div class="metric-label">Total Event</div><div class="metric-val" id="mTotal">0</div></div>
+        <div class="metric-box"><div class="metric-label">Seminar</div><div class="metric-val" id="mSeminar">0</div></div>
+        <div class="metric-box"><div class="metric-label">Workshop</div><div class="metric-val" id="mWorkshop">0</div></div>
+        <div class="metric-box"><div class="metric-label">Lingkungan</div><div class="metric-val" id="mLingkungan">0</div></div>
+      </div>
+    </section>
+
+    <div class="portal-grid">
+      <div>
+        <div class="filter-tabs" id="portalCategoryTabs">
+          <button class="tab-btn active" onclick="setPortalCategory('Semua', this)">Semua Kegiatan</button>
+          <button class="tab-btn" onclick="setPortalCategory('Seminar', this)">Seminar</button>
+          <button class="tab-btn" onclick="setPortalCategory('Kuliah Tamu', this)">Kuliah Tamu</button>
+          <button class="tab-btn" onclick="setPortalCategory('Workshop', this)">Workshop</button>
+          <button class="tab-btn" onclick="setPortalCategory('Kegiatan Lingkungan', this)">Kegiatan Lingkungan</button>
+        </div>
+        <div id="portalEventGrid" class="event-grid"></div>
+      </div>
+
+      <aside>
+        <div class="panel" id="portalStatsPanel">
+          <div class="panel-title">Statistik Kegiatan Kampus</div>
+          <div class="chart-wrap"><canvas id="portalBarChart"></canvas></div>
+          <div class="panel-title" style="font-size:13.5px; margin-top:4px;">Distribusi Kategori</div>
+          <div class="chart-wrap-donut"><canvas id="portalDonutChart"></canvas></div>
+        </div>
+        <div class="panel" id="portalSchedulePanel">
+          <div class="panel-title">Jadwal Mendatang</div>
+          <div id="portalUpcomingList" class="schedule-list"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="detailDrawerBackdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDetailDrawer()">
+    <div class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <div style="font-weight:700; font-size:15px;" id="drawerHeaderTitle">Detail Kegiatan</div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="closeDetailDrawer()">Tutup</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <button class="m-nav-btn active" onclick="setPortalNav('beranda')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button class="m-nav-btn" onclick="setPortalNav('semua')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Kegiatan</span>
+    </button>
+    <button class="m-nav-btn" onclick="setPortalNav('jadwal')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>Jadwal</span>
+    </button>
+    <button class="m-nav-btn" onclick="setPortalNav('statistik')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+      <span>Statistik</span>
+    </button>
+  </nav>
+
+  <script>
+    var PORTAL = {
+      nav: 'beranda',
+      category: 'Semua',
+      search: '',
+      kegiatan: [],
+      stats: {},
+      charts: {}
+    };
+    var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function driveThumbUrl(id) { return id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800' : ''; }
+    function driveViewUrl(id) { return id ? 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view' : '#'; }
+    function formatTanggalIndo(ymd) {
+      if (!ymd) return '-';
+      var p = ymd.split('-');
+      if (p.length !== 3) return ymd;
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return parseInt(p[2], 10) + ' ' + (months[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+    }
+    function statusBadgeHtml(status) {
+      if (status === 'Terlaksana') return '<span class="badge badge-emerald">Terbit</span>';
+      if (status === 'Batal') return '<span class="badge badge-slate">Diarsipkan</span>';
+      return '<span class="badge badge-amber">Draf</span>';
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          var d = res.data;
+          PORTAL.kegiatan = d.kegiatan || [];
+          PORTAL.stats = d.stats || {};
+          if (d.currentUser && d.currentUser.username) {
+            document.getElementById('userName').textContent = d.currentUser.username;
+            document.getElementById('userRole').textContent = d.currentUser.role || 'Mahasiswa';
+            document.getElementById('userAvatar').textContent = d.currentUser.username.substring(0, 2).toUpperCase();
+          }
+          document.getElementById('mTotal').textContent = PORTAL.stats.total || 0;
+          document.getElementById('mSeminar').textContent = PORTAL.stats.seminar || 0;
+          document.getElementById('mWorkshop').textContent = PORTAL.stats.workshop || 0;
+          document.getElementById('mLingkungan').textContent = PORTAL.stats.lingkungan || 0;
+          renderPortal();
+          renderCharts();
+        })
+        .kgtGetBootstrapData();
+    });
+
+    function setPortalNav(nav) {
+      PORTAL.nav = nav;
+      document.querySelectorAll('#portalNavLinks .nav-link').forEach(function (el) {
+        el.classList.toggle('active', el.getAttribute('data-pnav') === nav);
+      });
+      if (nav === 'statistik') document.getElementById('portalStatsPanel').scrollIntoView({ behavior: 'smooth' });
+      if (nav === 'jadwal') document.getElementById('portalSchedulePanel').scrollIntoView({ behavior: 'smooth' });
+      renderPortal();
+    }
+
+    function setPortalCategory(kat, btn) {
+      PORTAL.category = kat;
+      document.querySelectorAll('#portalCategoryTabs .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderPortal();
+    }
+
+    function handleSearch(val) {
+      PORTAL.search = (val || '').toLowerCase().trim();
+      renderPortal();
+    }
+
+    function renderPortal() {
+      var list = PORTAL.kegiatan.filter(function (k) {
+        if (PORTAL.nav === 'arsip' && k.Status !== 'Terlaksana') return false;
+        if (PORTAL.nav !== 'arsip' && k.Status === 'Batal') return false;
+        if (PORTAL.category !== 'Semua' && k.Kategori !== PORTAL.category) return false;
+        if (PORTAL.search) {
+          var hay = [k.NamaKegiatan, k.Kategori, k.Lokasi, k.PenanggungJawab].join(' ').toLowerCase();
+          if (hay.indexOf(PORTAL.search) === -1) return false;
+        }
+        return true;
+      });
+
+      var grid = document.getElementById('portalEventGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:32px;">Belum ada kegiatan yang sesuai filter.</div>';
+      } else {
+        grid.innerHTML = list.map(function (item) {
+          var thumbHtml = item.DokumentasiID
+            ? '<img src="' + driveThumbUrl(item.DokumentasiID) + '" alt="' + escHtml(item.NamaKegiatan) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" /><div class="event-thumb-fallback" style="display:none;">' + escHtml(item.Kategori) + '</div>'
+            : '<div class="event-thumb-fallback">' + escHtml(item.Kategori || 'Kegiatan') + '</div>';
+
+          return (
+            '<article class="event-card">' +
+              '<div class="event-thumb">' + thumbHtml + '</div>' +
+              '<div class="event-body">' +
+                '<div class="event-badges"><span class="badge badge-emerald">' + escHtml(item.Kategori || 'Kegiatan') + '</span>' + statusBadgeHtml(item.Status) + '</div>' +
+                '<h3 class="event-title">' + escHtml(item.NamaKegiatan) + '</h3>' +
+                '<div class="event-meta">' +
+                  '<div>📅 ' + escHtml(formatTanggalIndo(item.Tanggal)) + '</div>' +
+                  '<div>📍 ' + escHtml(item.Lokasi || 'Kampus AMIK Taruna') + '</div>' +
+                  '<div>👤 ' + escHtml(item.PenanggungJawab || '-') + '</div>' +
+                '</div>' +
+                '<div class="event-footer">' +
+                  '<span class="peserta-chip">' + (item.JumlahPeserta || 0) + ' Peserta</span>' +
+                  '<button class="btn btn-primary btn-sm" onclick="openDetailDrawer(\'' + escHtml(item.IDKegiatan) + '\')">Lihat Detail</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      var upcoming = PORTAL.kegiatan.filter(function (k) { return k.Status !== 'Batal'; }).slice(0, 5);
+      var upEl = document.getElementById('portalUpcomingList');
+      upEl.innerHTML = !upcoming.length
+        ? '<div style="font-size:12.5px; color:var(--text-muted);">Belum ada jadwal mendatang.</div>'
+        : upcoming.map(function (u) {
+            var parts = (u.Tanggal || '').split('-');
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            var mon = parts[1] ? (months[parseInt(parts[1], 10) - 1] || parts[1]) : '---';
+            return (
+              '<div class="schedule-item" onclick="openDetailDrawer(\'' + escHtml(u.IDKegiatan) + '\')">' +
+                '<div class="date-box"><span class="date-day">' + escHtml(parts[2] || '--') + '</span><span class="date-mon">' + escHtml(mon) + '</span></div>' +
+                '<div class="schedule-info"><div class="schedule-title">' + escHtml(u.NamaKegiatan) + '</div><div class="schedule-sub">' + escHtml(u.Kategori) + ' • ' + escHtml(u.Lokasi || '-') + '</div></div>' +
+              '</div>'
+            );
+          }).join('');
+    }
+
+    function renderCharts() {
+      var s = PORTAL.stats || {};
+      var mLabels = (s.monthlyLabels && s.monthlyLabels.length) ? s.monthlyLabels : ['Belum ada'];
+      var mCounts = (s.monthlyCounts && s.monthlyCounts.length) ? s.monthlyCounts : [0];
+      var kLabels = (s.kategoriLabels && s.kategoriLabels.length) ? s.kategoriLabels : ['Belum ada'];
+      var kCounts = (s.kategoriCounts && s.kategoriCounts.length) ? s.kategoriCounts : [1];
+      var palette = ['#006837', '#16a34a', '#65a30d', '#ca8a04', '#0d9488'];
+
+      var barCtx = document.getElementById('portalBarChart');
+      if (barCtx) {
+        if (PORTAL.charts.bar) PORTAL.charts.bar.destroy();
+        PORTAL.charts.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: { labels: mLabels, datasets: [{ label: 'Jumlah Event', data: mCounts, backgroundColor: '#006837', borderRadius: 4 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      }
+      var donCtx = document.getElementById('portalDonutChart');
+      if (donCtx) {
+        if (PORTAL.charts.donut) PORTAL.charts.donut.destroy();
+        PORTAL.charts.donut = new Chart(donCtx, {
+          type: 'doughnut',
+          data: { labels: kLabels, datasets: [{ data: kCounts, backgroundColor: palette, borderWidth: 1 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }, cutout: '62%' }
+        });
+      }
+    }
+
+    function openDetailDrawer(idKegiatan) {
+      var backdrop = document.getElementById('detailDrawerBackdrop');
+      var body = document.getElementById('drawerBody');
+      backdrop.classList.remove('hidden');
+      body.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">Memuat detail kegiatan...</div>';
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { body.innerHTML = '<div style="color:var(--red);">Gagal memuat detail.</div>'; return; }
+          var k = res.data.kegiatan, peserta = res.data.peserta || [], dok = res.data.dokumentasi || [];
+          document.getElementById('drawerHeaderTitle').textContent = k.IDKegiatan + ' — Detail Kegiatan';
+          var banner = k.DokumentasiID ? '<div class="drawer-banner"><img src="' + driveThumbUrl(k.DokumentasiID) + '" alt="Poster" /></div>' : '';
+          var laporanBtn = k.LaporanID ? '<a class="btn btn-soft btn-sm" href="' + driveViewUrl(k.LaporanID) + '" target="_blank" rel="noopener">📄 Buka Laporan PDF (Drive)</a>' : '';
+          var dokHtml = !dok.length ? '<div style="font-size:12.5px; color:var(--text-muted);">Belum ada dokumentasi.</div>'
+            : '<div class="gallery-grid">' + dok.map(function (d) {
+                var p = d.TipeFile === 'Foto' && d.FileID ? '<img src="' + driveThumbUrl(d.FileID) + '" alt="' + escHtml(d.JudulFoto) + '" />' : '<span class="badge badge-emerald">' + escHtml(d.TipeFile) + '</span>';
+                return '<a class="gallery-card" href="' + driveViewUrl(d.FileID) + '" target="_blank" rel="noopener"><div class="gallery-thumb">' + p + '</div><div class="gallery-info">' + escHtml(d.JudulFoto) + '</div></a>';
+              }).join('') + '</div>';
+          var hadirCount = peserta.filter(function (p) { return p.StatusHadir === 'Hadir'; }).length;
+          var pesertaHtml = !peserta.length ? '<div style="font-size:12.5px; color:var(--text-muted);">Belum ada peserta tercatat.</div>'
+            : '<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Peran</th><th>Status</th></tr></thead><tbody>' +
+              peserta.map(function (p) {
+                var st = p.StatusHadir === 'Hadir' ? '<span class="badge badge-emerald">Hadir</span>' : '<span class="badge badge-slate">Tidak Hadir</span>';
+                return '<tr><td>' + escHtml(p.NamaPeserta) + '</td><td>' + escHtml(p.Peran) + '</td><td>' + st + '</td></tr>';
+              }).join('') + '</tbody></table></div>';
+          body.innerHTML = banner +
+            '<div class="event-badges"><span class="badge badge-emerald">' + escHtml(k.Kategori) + '</span>' + statusBadgeHtml(k.Status) + '</div>' +
+            '<h2 class="font-heading" style="font-size:20px;">' + escHtml(k.NamaKegiatan) + '</h2>' +
+            '<div class="event-meta"><div>📅 <strong>Tanggal:</strong> ' + escHtml(formatTanggalIndo(k.Tanggal)) + '</div><div>📍 <strong>Lokasi:</strong> ' + escHtml(k.Lokasi || '-') + '</div><div>👤 <strong>Penanggung Jawab:</strong> ' + escHtml(k.PenanggungJawab || '-') + '</div><div>👥 <strong>Peserta:</strong> ' + (k.JumlahPeserta || 0) + ' orang (' + hadirCount + ' hadir)</div></div>' +
+            (laporanBtn ? '<div>' + laporanBtn + '</div>' : '') +
+            '<div><div style="font-weight:600; margin-bottom:4px;">Deskripsi Kegiatan</div><p style="font-size:13.5px; white-space:pre-line;">' + escHtml(k.Deskripsi || '-') + '</p></div>' +
+            '<div><div style="font-weight:600; margin-bottom:6px;">Galeri Dokumentasi (' + dok.length + ')</div>' + dokHtml + '</div>' +
+            '<div><div style="font-weight:600; margin-bottom:6px;">Rekap Peserta (' + peserta.length + ')</div>' + pesertaHtml + '</div>';
+        })
+        .kgtGetKegiatanDetail(idKegiatan);
+    }
+
+    function closeDetailDrawer() {
+      document.getElementById('detailDrawerBackdrop').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
