@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SIM-PRODI | AMIK Taruna Probolinggo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <?!= include('CSS'); ?>
+</head>
+<body>
+
+  <div id="globalLoader" class="d-none">
+    <div class="spinner-green"></div>
+    <div id="globalLoaderText" class="fw-semibold text-success small">Memproses...</div>
+  </div>
+
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: 2100;"></div>
+
+  <!-- ================= PORTAL PUBLIK & LOGIN ================= -->
+  <section id="portalView" class="portal-shell d-flex align-items-center py-4 py-lg-5">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="container portal-container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7 anim-fade-up">
+          <div class="brand-pill mb-3">
+            <span class="live-dot"></span>
+            <span id="publicSlogan">Green Campus – Great Future</span>
+          </div>
+          <h1 class="display-6 fw-bold text-success mb-1" id="publicProdiName">D3 – Sistem Informasi</h1>
+          <h5 class="fw-semibold text-dark mb-3" id="publicKampusName">AMIK Taruna Probolinggo</h5>
+          <p class="text-secondary mb-3" id="publicVisi">
+            Portal informasi terpadu dan dashboard monitoring akademik Program Studi D3 Sistem Informasi.
+          </p>
+          <p class="small text-muted mb-4" id="publicMetaContact">Akreditasi: - • TA: -</p>
+
+          <div class="row g-3 mb-4">
+            <div class="col-4">
+              <div class="public-stat-card">
+                <div class="fw-bold fs-4 text-success brand-font" id="pubStatMhs">0</div>
+                <div class="small text-muted">Mahasiswa Aktif</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="public-stat-card">
+                <div class="fw-bold fs-4 text-success brand-font" id="pubStatDsn">0</div>
+                <div class="small text-muted">Dosen Aktif</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="public-stat-card">
+                <div class="fw-bold fs-4 text-success brand-font" id="pubStatKgt">0</div>
+                <div class="small text-muted">Kegiatan Prodi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h6 class="mb-0 fw-bold"><i class="bi bi-megaphone-fill text-success me-2"></i>Pengumuman Terbaru</h6>
+              <span class="status-pill pill-green">Publik</span>
+            </div>
+            <div id="publicPengumumanList" style="max-height: 250px; overflow-y: auto;">
+              <div class="skeleton mb-2"></div>
+              <div class="skeleton w-75"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5 anim-fade-up delay-2">
+          <div class="login-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <div class="avatar-circle" style="width:48px;height:48px;font-size:1.4rem;">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div>
+                <h5 class="mb-0 fw-bold">Masuk SIM-PRODI</h5>
+                <small class="text-muted">Admin • Kaprodi • Dosen • Mahasiswa</small>
+              </div>
+            </div>
+
+            <div id="loginError" class="alert alert-danger small py-2 d-none"></div>
+
+            <form id="loginForm" autocomplete="on">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small" for="loginEmail">Email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                  <input type="text" id="loginEmail" class="form-control" placeholder="nama@amiktaruna.ac.id" required>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-semibold small" for="loginPassword">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                  <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+                  <button class="btn btn-outline-secondary" type="button" id="togglePassBtn"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-green w-100 py-2" id="btnLogin">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Sistem
+              </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top small text-muted text-center">
+              <i class="bi bi-shield-check text-success me-1"></i>
+              Autentikasi &amp; hak akses diverifikasi di server Google Apps Script.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APLIKASI UTAMA ================= -->
+  <section id="appView" class="app-shell d-none">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <div>
+          <div class="fw-bold brand-font lh-1">SIM-PRODI</div>
+          <small style="opacity:0.75;font-size:0.72rem;">AMIK Taruna Probolinggo</small>
+        </div>
+      </div>
+      <nav id="navMenu" class="flex-grow-1 overflow-auto"></nav>
+      <div class="pt-3 mt-2 border-top border-white border-opacity-15 small" style="opacity:0.7;">
+        Kelompok 4 • Portal &amp; Dashboard<br>Green Campus – Great Future
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <button type="button" class="btn btn-outline-success btn-sm d-lg-none" id="btnToggleSidebar">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h5 class="mb-0 fw-bold text-truncate" id="pageTitle">Dashboard</h5>
+            <small class="text-muted text-truncate d-block" id="pageSubtitle">Ringkasan sistem</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <button type="button" class="btn btn-light btn-sm border" id="btnRefreshCurrent" title="Muat Ulang">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <div class="text-end d-none d-sm-block">
+            <div class="fw-semibold small lh-1" id="userDisplayName">-</div>
+            <small class="text-muted" id="userDisplayRole">-</small>
+          </div>
+          <div class="avatar-circle" id="userAvatarInitial">U</div>
+        </div>
+      </header>
+
+      <div id="view-dashboard" class="page-section">
+        <div id="dashboardContent"></div>
+      </div>
+
+      <div id="view-pengumuman" class="page-section d-none">
+        <div class="app-card mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Cari Pengumuman</label>
+              <input type="text" id="filterPgmSearch" class="form-control" placeholder="Judul atau isi pengumuman...">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Kategori</label>
+              <select id="filterPgmKategori" class="form-select">
+                <option value="">Semua Kategori</option>
+                <option>Akademik</option><option>Kegiatan</option><option>Layanan</option><option>Beasiswa</option><option>Umum</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-none" id="filterPgmStatusWrap">
+              <label class="form-label small fw-semibold">Status</label>
+              <select id="filterPgmStatus" class="form-select">
+                <option value="">Semua</option><option>Aktif</option><option>Arsip</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button type="button" class="btn btn-outline-success flex-fill" id="btnFilterPgm"><i class="bi bi-search me-1"></i>Filter</button>
+              <button type="button" class="btn btn-green flex-fill d-none" id="btnTambahPengumuman"><i class="bi bi-plus-lg me-1"></i>Baru</button>
+            </div>
+          </div>
+        </div>
+        <div id="pengumumanList"></div>
+      </div>
+
+      <div id="view-users" class="page-section d-none">
+        <div class="app-card">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <div class="input-group" style="max-width: 340px;">
+              <input type="text" id="filterUserSearch" class="form-control" placeholder="Cari nama, email, role...">
+              <button class="btn btn-outline-success" type="button" id="btnFilterUser"><i class="bi bi-search"></i></button>
+            </div>
+            <button type="button" class="btn btn-green" id="btnTambahUser"><i class="bi bi-person-plus me-2"></i>Tambah Pengguna</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>UserID</th><th>Nama &amp; Email</th><th>Role</th><th>RefID</th><th>Status</th><th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-settings" class="page-section d-none">
+        <div class="app-card">
+          <h6 class="fw-bold mb-3"><i class="bi bi-sliders text-success me-2"></i>Pengaturan Informasi Program Studi</h6>
+          <form id="formSettings">
+            <div class="row g-3" id="settingsFields"></div>
+            <div class="mt-4 text-end">
+              <button type="submit" class="btn btn-green" id="btnSaveSettings"><i class="bi bi-save me-2"></i>Simpan Pengaturan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="view-logs" class="page-section d-none">
+        <div class="app-card">
+          <h6 class="fw-bold mb-3"><i class="bi bi-journal-check text-success me-2"></i>Riwayat Log Aktivitas (100 Terbaru)</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead>
+                <tr><th>Waktu</th><th>User</th><th>Role</th><th>Modul</th><th>Aksi</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-modul-integrasi" class="page-section d-none">
+        <div class="app-card">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h6 class="fw-bold mb-0" id="modulPreviewTitle">Integrasi Modul</h6>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <div id="modulPreviewTabs" class="btn-group d-none"></div>
+              <span class="status-pill pill-amber">Pratinjau Read-Only</span>
+            </div>
+          </div>
+          <div id="modulPreviewNote" class="alert alert-warning small py-2 d-none"></div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead id="modulPreviewHead"></thead>
+              <tbody id="modulPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-profil" class="page-section d-none">
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="app-card h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-person-vcard text-success me-2"></i>Identitas Akun</h6>
+              <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Nama Lengkap</dt><dd class="col-7 fw-semibold" id="profilNama">-</dd>
+                <dt class="col-5 text-muted">Email</dt><dd class="col-7" id="profilEmail">-</dd>
+                <dt class="col-5 text-muted">Peran (Role)</dt><dd class="col-7"><span class="status-pill pill-green" id="profilRole">-</span></dd>
+                <dt class="col-5 text-muted">RefID (NIM/IDDosen)</dt><dd class="col-7" id="profilRefId">-</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="app-card h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock text-success me-2"></i>Ubah Password</h6>
+              <form id="formChangeOwnPass">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Password Lama</label>
+                  <input type="password" id="ownOldPass" class="form-control" required>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Password Baru (min. 6)</label>
+                    <input type="password" id="ownNewPass" class="form-control" minlength="6" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Konfirmasi Password Baru</label>
+                    <input type="password" id="ownConfirmPass" class="form-control" minlength="6" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-green"><i class="bi bi-check2-circle me-1"></i>Perbarui Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <nav id="mobileBottomNav" class="mobile-bottom-nav"></nav>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+  <div class="modal fade" id="modalDetailPengumuman" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="detailPgmTitle">Detail Pengumuman</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="detailPgmMeta" class="mb-3"></div>
+          <p id="detailPgmBody" style="white-space: pre-line;"></p>
+          <div id="detailPgmLinkWrap" class="d-none mt-3">
+            <a id="detailPgmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm">
+              <i class="bi bi-paperclip me-1"></i>Buka Lampiran
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalPengumuman" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <form id="formPengumuman">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="modalPgmTitle">Tambah Pengumuman</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="pgmId">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Judul Pengumuman</label>
+              <input type="text" id="pgmJudul" class="form-control" required minlength="4">
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Kategori</label>
+                <select id="pgmKategori" class="form-select">
+                  <option>Akademik</option><option>Kegiatan</option><option>Layanan</option><option>Beasiswa</option><option>Umum</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Target Role</label>
+                <select id="pgmTargetRole" class="form-select">
+                  <option>Semua</option><option>Mahasiswa</option><option>Dosen</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Prioritas</label>
+                <select id="pgmPrioritas" class="form-select">
+                  <option>Normal</option><option>Penting</option><option>Mendesak</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Tanggal Mulai</label>
+                <input type="date" id="pgmMulai" class="form-control" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Tanggal Selesai (opsional)</label>
+                <input type="date" id="pgmSelesai" class="form-control">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                <select id="pgmStatus" class="form-select">
+                  <option>Aktif</option><option>Arsip</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Tautan Lampiran Drive (opsional)</label>
+              <input type="url" id="pgmLampiran" class="form-control" placeholder="https://drive.google.com/...">
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-semibold">Isi Pengumuman</label>
+              <textarea id="pgmIsi" rows="4" class="form-control" required minlength="8"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan Pengumuman</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalUser" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <form id="formUser">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="modalUserTitle">Tambah Pengguna</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="usrId">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Nama Lengkap</label>
+              <input type="text" id="usrNama" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" id="usrEmail" class="form-control" required placeholder="nama@amiktaruna.ac.id">
+            </div>
+            <div class="mb-3" id="usrPassGroup">
+              <label class="form-label small fw-semibold">Password Awal (min. 6)</label>
+              <input type="password" id="usrPassword" class="form-control" minlength="6">
+            </div>
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Role</label>
+                <select id="usrRole" class="form-select">
+                  <option>Mahasiswa</option><option>Dosen</option><option>Kaprodi</option><option>Admin</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">RefID (NIM/IDDosen)</label>
+                <input type="text" id="usrRefId" class="form-control" placeholder="mis. 202401001">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                <select id="usrStatus" class="form-select">
+                  <option>Aktif</option><option>Nonaktif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalResetPass" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <form id="formResetPass">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold">Reset Password</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="resetUserId">
+            <p class="small text-muted mb-2">Target: <strong id="resetUserLabel">-</strong></p>
+            <label class="form-label small fw-semibold">Password Baru</label>
+            <input type="password" id="resetNewPassword" class="form-control" minlength="6" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-green btn-sm">Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalConfirm" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold" id="confirmModalTitle">Konfirmasi</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small text-secondary" id="confirmModalText">Lanjutkan tindakan ini?</div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnConfirmYes">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <?!= include('JavaScript'); ?>
+</body>
+</html>
