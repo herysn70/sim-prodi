@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Kegiatan — AMIK Taruna Probolinggo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --emerald: #006837;
+      --emerald-dark: #004d29;
+      --emerald-soft: #e8f5ee;
+      --emerald-tint: #f0f9f4;
+      --emerald-border: #bbf7d0;
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --slate-bg: #f1f5f9;
+      --slate-text: #475569;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-heading { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.01em; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    /* Top Navbar */
+    .topbar {
+      background: var(--emerald); color: #ffffff; height: 64px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--emerald-dark);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .brand > div:last-child { min-width: 0; flex: 1; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #d1fae5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-search { flex: 1; max-width: 360px; position: relative; }
+    .topbar-search input {
+      width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12); color: #ffffff; outline: none;
+    }
+    .topbar-search input::placeholder { color: #d1fae5; }
+    .topbar-search input:focus { background: rgba(255, 255, 255, 0.2); border-color: #ffffff; }
+    .topbar-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #d1fae5; pointer-events: none; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-portal-link {
+      background: #ffffff; color: var(--emerald); border: none; padding: 7px 12px;
+      border-radius: var(--radius-sm); font-weight: 600; font-size: 12.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .btn-portal-link:hover { background: var(--emerald-soft); }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0;
+    }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: #ffffff;
+      color: var(--emerald); font-weight: 700; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-meta { line-height: 1.15; }
+    .user-name { font-size: 12px; font-weight: 600; color: #ffffff; }
+    .user-role { font-size: 10.5px; color: #d1fae5; }
+
+    /* CMS Layout with 1 Sidebar Menu */
+    .cms-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 64px); max-width: 100%; }
+    .cms-main { padding: 20px 24px 64px; min-width: 0; max-width: 100%; overflow-x: hidden; }
+    .cms-m-card, .panel, .stat-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    .cms-sidebar {
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .cms-side-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border: none; background: var(--emerald-soft);
+      color: var(--emerald-dark); border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 13.5px; cursor: pointer; text-align: left;
+    }
+    .cms-main { padding: 20px 24px 64px; min-width: 0; }
+    .cms-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    /* Main Module Tabs (Kegiatan, Peserta, Dokumentasi, Statistik) */
+    .module-tabs {
+      display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border);
+      margin-bottom: 18px; overflow-x: auto;
+    }
+    .module-tab-btn {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 10px 16px; font-weight: 600; font-size: 13.5px; color: var(--text-muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .module-tab-btn:hover { color: var(--emerald); }
+    .module-tab-btn.active { color: var(--emerald); border-bottom-color: var(--emerald); }
+
+    .cms-stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .stat-card-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .stat-card-val { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 700; margin-top: 2px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .panel-title { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .filter-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .tab-btn.active { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar-selects { display: flex; gap: 8px; flex-wrap: wrap; }
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 11px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: #ffffff; color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--emerald); }
+    .select-sm { width: auto; min-width: 130px; padding: 6px 10px; font-size: 13px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13px;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--emerald); color: #ffffff; }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-outline { background: #ffffff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--emerald); color: var(--emerald); }
+    .btn-soft { background: var(--emerald-soft); color: var(--emerald-dark); border-color: var(--emerald-border); }
+    .btn-soft:hover { background: #d1fae5; }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-text); }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #f8fafc; text-align: left; padding: 11px 14px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafdfb; }
+    .action-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .form-hint { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Multi-select Mahasiswa Picker */
+    .mhs-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mhs-list { border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 240px; overflow-y: auto; background: #ffffff; }
+    .mhs-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .mhs-item:last-child { border-bottom: none; }
+    .mhs-item:hover { background: var(--emerald-tint); }
+    .mhs-item.is-registered { background: #f8fafc; opacity: 0.65; cursor: not-allowed; }
+    .mhs-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mhs-item-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--emerald); cursor: pointer; }
+    .mhs-name { font-weight: 600; font-size: 13px; color: var(--text); }
+    .mhs-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column; }
+    .gallery-thumb { height: 130px; background: var(--emerald-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-info { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .gallery-title { font-weight: 600; font-size: 12.5px; line-height: 1.3; }
+
+    .stats-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .chart-box { position: relative; height: 260px; }
+
+    /* Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60; display: flex; justify-content: flex-end; }
+    .drawer { width: 100%; max-width: 620px; height: 100%; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-header { background: var(--emerald); color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-banner { width: 100%; height: 200px; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden; background: var(--emerald-tint); }
+    .drawer-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 80; background: var(--text); color: #ffffff;
+      padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500;
+    }
+    .toast.success { background: var(--emerald); }
+    .toast.error { background: var(--red); }
+
+    .cms-mobile-cards { display: none; }
+    .mobile-search-box { display: none; margin-bottom: 12px; }
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 1024px) {
+      .cms-layout { grid-template-columns: 1fr; }
+      .cms-sidebar { display: none; }
+      .cms-main { padding: 16px 18px 84px; }
+      .stats-grid-2 { grid-template-columns: 1fr; }
+      .mobile-bottom-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 62px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        z-index: 50;
+        padding: 0 12px;
+      }
+      .m-nav-btn {
+        background: transparent;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px 18px;
+        border-radius: var(--radius-sm);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .m-nav-btn.active {
+        color: var(--emerald);
+        background: var(--emerald-tint);
+        font-weight: 700;
+      }
+    }
+    @media (max-width: 900px) {
+      .cms-stats-row { grid-template-columns: repeat(2, 1fr); }
+      .table-wrap.desktop-only { display: none; }
+      .cms-mobile-cards { display: flex; flex-direction: column; gap: 10px; }
+      .cms-m-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    }
+    @media (max-width: 768px) {
+      .topbar { padding: 0 12px; height: 58px; gap: 8px; }
+      .topbar-search, .user-meta { display: none; }
+      .btn-portal-link { padding: 6px 10px; font-size: 12px; }
+      .mobile-search-box { display: block; }
+      .cms-main { padding: 12px 12px 84px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-selects { width: 100%; flex-direction: column; }
+      .toolbar-selects .select-sm, .toolbar-selects .input, #pesertaKegiatanSelect, #dokKegiatanSelect { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+      .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .toast { bottom: 74px; left: 14px; right: 14px; }
+    }
+    @media (max-width: 420px) {
+      .cms-header { flex-direction: column; align-items: stretch; }
+      .cms-header .btn { width: 100%; }
+      .cms-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 10px 12px; }
+      .stat-card-val { font-size: 20px; }
+      .module-tab-btn { padding: 9px 12px; font-size: 13px; }
+      .mhs-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CMS EVENT KAMPUS</div>
+        <div class="brand-sub">AMIK Taruna Probolinggo • Green Campus</div>
+      </div>
+    </div>
+
+    <div class="topbar-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Cari kegiatan atau penanggung jawab..." oninput="handleGlobalSearch(this.value)" />
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="btn-portal-link" onclick="openPortalPublik()">Portal Publik</button>
+      <div class="user-pill">
+        <div class="user-avatar" id="userAvatar">AK</div>
+        <div class="user-meta">
+          <div class="user-name" id="userName">Admin / Kaprodi</div>
+          <div class="user-role" id="userRole">Kaprodi</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="cms-layout">
+    <!-- Sidebar: Cukup 1 Menu bernama "Kegiatan" -->
+    <aside class="cms-sidebar">
+      <button class="cms-side-btn" onclick="setModuleTab('kegiatan')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Kegiatan</span>
+      </button>
+    </aside>
+
+    <main class="cms-main">
+      <div class="mobile-search-box">
+        <input type="text" class="input" placeholder="Cari kegiatan atau penanggung jawab..." oninput="handleGlobalSearch(this.value)" />
+      </div>
+
+      <div class="cms-header">
+        <div>
+          <h1 class="font-heading" style="font-size:21px;">Modul Kegiatan Kampus</h1>
+          <p style="font-size:12.5px; color:var(--text-muted);">Kelola agenda kegiatan, peserta internal/eksternal, galeri dokumentasi, dan statistik publikasi.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCmsForm(null)">+ Tambah Event Baru</button>
+      </div>
+
+      <!-- 4 Tab Utama di dalam Menu Kegiatan -->
+      <div class="module-tabs" id="moduleTabs">
+        <button class="module-tab-btn active" data-tab="kegiatan" onclick="setModuleTab('kegiatan')">Kegiatan</button>
+        <button class="module-tab-btn" data-tab="peserta" onclick="setModuleTab('peserta')">Peserta</button>
+        <button class="module-tab-btn" data-tab="dokumentasi" onclick="setModuleTab('dokumentasi')">Dokumentasi</button>
+        <button class="module-tab-btn" data-tab="statistik" onclick="setModuleTab('statistik')">Statistik</button>
+      </div>
+
+      <!-- TAB 1: KEGIATAN (Daftar & Form) -->
+      <section id="tabKegiatan">
+        <div id="kegiatanListPanel">
+          <div class="cms-stats-row">
+            <div class="stat-card"><div class="stat-card-label">Total Event</div><div class="stat-card-val" id="cmsStatTotal">0</div></div>
+            <div class="stat-card"><div class="stat-card-label">Terbit / Terlaksana</div><div class="stat-card-val" id="cmsStatTerbit" style="color:var(--emerald)">0</div></div>
+            <div class="stat-card"><div class="stat-card-label">Draf / Rencana</div><div class="stat-card-val" id="cmsStatDraf" style="color:#d97706">0</div></div>
+            <div class="stat-card"><div class="stat-card-label">Diarsipkan / Batal</div><div class="stat-card-val" id="cmsStatBatal" style="color:var(--text-muted)">0</div></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-tabs" id="cmsStatusTabs">
+              <button class="tab-btn active" onclick="setCmsStatusFilter('Semua', this)">Semua</button>
+              <button class="tab-btn" onclick="setCmsStatusFilter('Terlaksana', this)">Terbit</button>
+              <button class="tab-btn" onclick="setCmsStatusFilter('Rencana', this)">Draf</button>
+              <button class="tab-btn" onclick="setCmsStatusFilter('Batal', this)">Diarsipkan</button>
+            </div>
+            <div class="toolbar-selects">
+              <select class="select select-sm" id="cmsFilterKategori" onchange="renderCmsTable()">
+                <option value="Semua">Semua Kategori</option>
+                <option value="Seminar">Seminar</option>
+                <option value="Kuliah Tamu">Kuliah Tamu</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Kegiatan Lingkungan">Kegiatan Lingkungan</option>
+              </select>
+              <input type="month" class="input select-sm" id="cmsFilterBulan" onchange="renderCmsTable()" title="Filter Bulan" />
+            </div>
+          </div>
+
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead>
+                <tr>
+                  <th>Judul Kegiatan</th>
+                  <th>Kategori</th>
+                  <th>Tanggal</th>
+                  <th>Penanggung Jawab</th>
+                  <th>Peserta</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="cmsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="cmsMobileCards" class="cms-mobile-cards"></div>
+        </div>
+
+        <!-- Form Tambah / Edit (Non-Modal) -->
+        <div id="kegiatanFormPanel" class="hidden">
+          <div class="panel">
+            <div class="panel-title">
+              <span id="cmsFormTitle">Tambah Kegiatan Baru</span>
+              <button class="btn btn-outline btn-sm" onclick="closeCmsForm()">Kembali ke Daftar</button>
+            </div>
+            <form id="kegiatanForm" onsubmit="return false;">
+              <input type="hidden" id="fIDKegiatan" />
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label class="form-label" for="fNamaKegiatan">Judul / Nama Kegiatan *</label>
+                  <input class="input" id="fNamaKegiatan" required placeholder="Contoh: Seminar Nasional Green Campus &amp; Great Future 2026" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fKategori">Kategori Event *</label>
+                  <select class="select" id="fKategori">
+                    <option value="Seminar">Seminar</option>
+                    <option value="Kuliah Tamu">Kuliah Tamu</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Kegiatan Lingkungan">Kegiatan Lingkungan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fTanggal">Tanggal Pelaksanaan *</label>
+                  <input class="input" type="date" id="fTanggal" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fLokasi">Lokasi / Tempat *</label>
+                  <input class="input" id="fLokasi" placeholder="Auditorium Kampus / Lab Komputer / Zoom" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fPenanggungJawab">Penanggung Jawab / Narasumber</label>
+                  <input class="input" id="fPenanggungJawab" list="dosenDatalist" placeholder="Pilih dosen atau ketik manual" />
+                  <datalist id="dosenDatalist"></datalist>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="fDeskripsi">Deskripsi &amp; Agenda Kegiatan</label>
+                  <textarea class="textarea" id="fDeskripsi" rows="4" placeholder="Ringkasan kegiatan, tujuan, dan agenda singkat..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fDokumentasi">Poster / Foto Utama (URL Drive atau File ID)</label>
+                  <input class="input" id="fDokumentasi" placeholder="Tempel URL Google Drive atau File ID" />
+                  <input type="file" id="fUploadPoster" accept="image/*" style="font-size:12px; margin-top:4px;" onchange="uploadDriveFile(this, 'fDokumentasi')" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fLaporan">Laporan PDF (URL Drive atau File ID)</label>
+                  <input class="input" id="fLaporan" placeholder="Tempel URL Google Drive PDF Laporan" />
+                  <input type="file" id="fUploadLaporan" accept="application/pdf" style="font-size:12px; margin-top:4px;" onchange="uploadDriveFile(this, 'fLaporan')" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fStatus">Status Arsip</label>
+                  <select class="select" id="fStatus">
+                    <option value="Rencana">Rencana (Draf)</option>
+                    <option value="Terlaksana">Terlaksana (Terbit)</option>
+                    <option value="Batal">Batal (Diarsipkan)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border); flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" onclick="closeCmsForm()">Batal</button>
+                <button type="button" class="btn btn-soft" onclick="submitKegiatanForm('Rencana')">Simpan Draf</button>
+                <button type="button" class="btn btn-primary" onclick="submitKegiatanForm('Terlaksana')">Terbitkan Kegiatan</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PESERTA -->
+      <section id="tabPeserta" class="hidden">
+        <div class="toolbar">
+          <div style="font-weight:600; font-size:14px;">Pilih Kegiatan:</div>
+          <select class="select select-sm" id="pesertaKegiatanSelect" onchange="loadPesertaForSelected()" style="min-width:280px; flex:1; max-width:460px;"></select>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-title">
+            <span>Tambah Peserta</span>
+            <div class="filter-tabs" id="pesertaModeTabs">
+              <button type="button" class="tab-btn active" onclick="setPesertaInputMode('multi', this)">Multi-Select Mahasiswa</button>
+              <button type="button" class="tab-btn" onclick="setPesertaInputMode('manual', this)">Input Manual / Tamu Luar</button>
+            </div>
+          </div>
+
+          <div id="pesertaMultiBox">
+            <div class="mhs-toolbar">
+              <input class="input" id="mhsSearchInput" placeholder="Cari NIM atau nama mahasiswa..." oninput="renderMhsMultiList()" style="flex:1; min-width:190px;" />
+              <select class="select select-sm" id="mhsFilterAngkatan" onchange="renderMhsMultiList()">
+                <option value="Semua">Semua Angkatan</option>
+              </select>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; padding:4px 8px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fff;">
+                <input type="checkbox" id="mhsSelectAllChk" onchange="toggleSelectAllMhs(this.checked)" style="accent-color:var(--emerald);" />
+                Pilih Semua
+              </label>
+            </div>
+            <div id="mhsMultiList" class="mhs-list"></div>
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="form-group">
+                <label class="form-label" for="pBatchPeran">Peran (untuk semua terpilih)</label>
+                <select class="select" id="pBatchPeran">
+                  <option value="Peserta">Peserta</option>
+                  <option value="Panitia">Panitia</option>
+                  <option value="Pemateri">Pemateri</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pBatchStatus">Status Kehadiran</label>
+                <select class="select" id="pBatchStatus">
+                  <option value="Hadir">Hadir</option>
+                  <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; gap:10px; flex-wrap:wrap;">
+              <span class="form-hint" id="mhsSelectedSummary">0 mahasiswa dipilih</span>
+              <button type="button" class="btn btn-primary" id="btnSimpanBatch" onclick="submitPesertaBatch()">+ Tambahkan Peserta Terpilih (0)</button>
+            </div>
+          </div>
+
+          <div id="pesertaManualBox" class="hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="pNIM">NIM (Opsional untuk peserta luar)</label>
+                <div style="display:flex; gap:6px;">
+                  <input class="input" id="pNIM" placeholder="Contoh: 24310001" onblur="lookupMahasiswaNIM()" />
+                  <button type="button" class="btn btn-soft btn-sm" onclick="lookupMahasiswaNIM()">Cek NIM</button>
+                </div>
+                <span class="form-hint" id="pNimHint">Masukkan NIM lalu klik Cek NIM untuk mengisi nama otomatis.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pNama">Nama Peserta *</label>
+                <input class="input" id="pNama" placeholder="Nama lengkap peserta" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pPeran">Peran</label>
+                <select class="select" id="pPeran">
+                  <option value="Peserta">Peserta</option>
+                  <option value="Panitia">Panitia</option>
+                  <option value="Pemateri">Pemateri</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pStatusHadir">Status Kehadiran</label>
+                <select class="select" id="pStatusHadir">
+                  <option value="Hadir">Hadir</option>
+                  <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+              <button type="button" class="btn btn-primary" onclick="submitPesertaForm()">+ Simpan Peserta</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>NIM</th><th>Nama Peserta</th><th>Peran</th><th>Status Hadir</th><th>Waktu Catat</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="cmsPesertaBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOKUMENTASI -->
+      <section id="tabDokumentasi" class="hidden">
+        <div class="toolbar">
+          <div style="font-weight:600; font-size:14px;">Pilih Kegiatan:</div>
+          <select class="select select-sm" id="dokKegiatanSelect" onchange="loadDokumentasiForSelected()" style="min-width:280px; flex:1; max-width:460px;"></select>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-title">Tambah Item Dokumentasi</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="dJudul">Judul Foto / Dokumen *</label>
+              <input class="input" id="dJudul" placeholder="Contoh: Sesi Foto Bersama Narasumber" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dTipe">Tipe File</label>
+              <select class="select" id="dTipe">
+                <option value="Foto">Foto</option>
+                <option value="Dokumen">Dokumen</option>
+                <option value="Laporan">Laporan</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="dFileID">URL Google Drive atau File ID *</label>
+              <input class="input" id="dFileID" placeholder="https://drive.google.com/file/d/... atau File ID" />
+              <input type="file" id="dUploadFile" accept="image/*,application/pdf" style="font-size:12px; margin-top:6px;" onchange="uploadDriveFile(this, 'dFileID')" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+            <button type="button" class="btn btn-primary" onclick="submitDokumentasiForm()">+ Tambahkan ke Galeri</button>
+          </div>
+        </div>
+
+        <div id="cmsDokGallery" class="gallery-grid"></div>
+      </section>
+
+      <!-- TAB 4: STATISTIK -->
+      <section id="tabStatistik" class="hidden">
+        <div class="stats-grid-2">
+          <div class="panel">
+            <div class="panel-title">Grafik Kegiatan per Bulan</div>
+            <div class="chart-box"><canvas id="cmsBarChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Distribusi Kategori</div>
+            <div class="chart-box"><canvas id="cmsDonutChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Drawer Pratinjau -->
+  <div id="detailDrawerBackdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDetailDrawer()">
+    <div class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <div style="font-weight:700; font-size:15px;" id="drawerHeaderTitle">Pratinjau Kegiatan</div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="closeDetailDrawer()">Tutup</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navbar Mobile & Tablet untuk 1 Menu Kegiatan -->
+  <nav class="mobile-bottom-nav" aria-label="Menu Utama">
+    <button class="m-nav-btn active" onclick="setModuleTab('kegiatan')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Kegiatan</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    var APP = {
+      activeTab: 'kegiatan',
+      cmsStatusFilter: 'Semua',
+      searchQuery: '',
+      kegiatan: [],
+      stats: {},
+      mahasiswa: [],
+      selectedNims: {},
+      registeredNims: {},
+      dosen: [],
+      currentUser: { userId: 'USR001', username: 'Admin / Kaprodi', role: 'Kaprodi' },
+      webAppUrl: '',
+      selectedKegiatanId: '',
+      charts: {}
+    };
+    var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function driveThumbUrl(id) { return id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800' : ''; }
+    function driveViewUrl(id) { return id ? 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view' : '#'; }
+    function showToast(msg, type) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (type || 'success');
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+    }
+    function formatTanggalIndo(ymd) {
+      if (!ymd) return '-';
+      var p = ymd.split('-');
+      if (p.length !== 3) return ymd;
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return parseInt(p[2], 10) + ' ' + (months[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+    }
+    function statusBadgeHtml(status) {
+      if (status === 'Terlaksana') return '<span class="badge badge-emerald">Terbit</span>';
+      if (status === 'Batal') return '<span class="badge badge-slate">Diarsipkan</span>';
+      return '<span class="badge badge-amber">Draf</span>';
+    }
+
+    window.addEventListener('DOMContentLoaded', loadBootstrap);
+
+    function loadBootstrap() {
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) {
+            showToast(res && res.error ? res.error : 'Gagal memuat data.', 'error');
+            return;
+          }
+          applyBootstrapData(res.data);
+        })
+        .withFailureHandler(function (err) { showToast('Error: ' + err.message, 'error'); })
+        .kgtGetBootstrapData();
+    }
+
+    function applyBootstrapData(data) {
+      APP.kegiatan = data.kegiatan || [];
+      APP.stats = data.stats || {};
+      APP.mahasiswa = data.mahasiswa || [];
+      APP.dosen = data.dosen || [];
+      if (data.currentUser) APP.currentUser = data.currentUser;
+      if (data.webAppUrl) APP.webAppUrl = data.webAppUrl;
+
+      document.getElementById('userName').textContent = APP.currentUser.username || 'Admin Prodi';
+      document.getElementById('userRole').textContent = APP.currentUser.role || 'Kaprodi';
+      document.getElementById('userAvatar').textContent = (APP.currentUser.username || 'AK').substring(0, 2).toUpperCase();
+
+      document.getElementById('dosenDatalist').innerHTML = APP.dosen.map(function (d) {
+        return '<option value="' + escHtml(d.NamaDosen) + '"></option>';
+      }).join('');
+
+      var angSet = {};
+      APP.mahasiswa.forEach(function (m) { if (m.Angkatan) angSet[m.Angkatan] = true; });
+      var angOpts = ['<option value="Semua">Semua Angkatan</option>'];
+      Object.keys(angSet).sort().forEach(function (a) {
+        angOpts.push('<option value="' + escHtml(a) + '">Angkatan ' + escHtml(a) + '</option>');
+      });
+      document.getElementById('mhsFilterAngkatan').innerHTML = angOpts.join('');
+
+      document.getElementById('cmsStatTotal').textContent = APP.stats.total || 0;
+      document.getElementById('cmsStatTerbit').textContent = APP.stats.terlaksana || 0;
+      document.getElementById('cmsStatDraf').textContent = APP.stats.rencana || 0;
+      document.getElementById('cmsStatBatal').textContent = APP.stats.batal || 0;
+
+      populateKegiatanSelectors();
+      renderCmsTable();
+      renderMhsMultiList();
+      if (APP.activeTab === 'statistik') renderCharts();
+    }
+
+    function openPortalPublik() {
+      if (APP.webAppUrl) {
+        var sep = APP.webAppUrl.indexOf('?') === -1 ? '?' : '&';
+        window.open(APP.webAppUrl + sep + 'page=publik', '_blank', 'noopener');
+      } else {
+        showToast('Deploy Web App terlebih dahulu, lalu buka URL Web App dengan tambahan ?page=publik', 'error');
+      }
+    }
+
+    function setModuleTab(tab) {
+      APP.activeTab = tab;
+      document.querySelectorAll('#moduleTabs .module-tab-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+      });
+      document.getElementById('tabKegiatan').classList.toggle('hidden', tab !== 'kegiatan');
+      document.getElementById('tabPeserta').classList.toggle('hidden', tab !== 'peserta');
+      document.getElementById('tabDokumentasi').classList.toggle('hidden', tab !== 'dokumentasi');
+      document.getElementById('tabStatistik').classList.toggle('hidden', tab !== 'statistik');
+
+      if (tab === 'peserta') loadPesertaForSelected();
+      if (tab === 'dokumentasi') loadDokumentasiForSelected();
+      if (tab === 'statistik') renderCharts();
+    }
+
+    function handleGlobalSearch(val) {
+      APP.searchQuery = (val || '').toLowerCase().trim();
+      renderCmsTable();
+    }
+
+    function setCmsStatusFilter(status, btn) {
+      APP.cmsStatusFilter = status;
+      document.querySelectorAll('#cmsStatusTabs .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderCmsTable();
+    }
+
+    function renderCmsTable() {
+      var kat = document.getElementById('cmsFilterKategori').value;
+      var bln = document.getElementById('cmsFilterBulan').value;
+      var list = APP.kegiatan.filter(function (k) {
+        if (APP.cmsStatusFilter !== 'Semua' && k.Status !== APP.cmsStatusFilter) return false;
+        if (kat !== 'Semua' && k.Kategori !== kat) return false;
+        if (bln && (k.Tanggal || '').indexOf(bln) !== 0) return false;
+        if (APP.searchQuery) {
+          var hay = [k.IDKegiatan, k.NamaKegiatan, k.Kategori, k.PenanggungJawab].join(' ').toLowerCase();
+          if (hay.indexOf(APP.searchQuery) === -1) return false;
+        }
+        return true;
+      });
+
+      var tbody = document.getElementById('cmsTableBody');
+      var mCards = document.getElementById('cmsMobileCards');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">Tidak ada data kegiatan.</td></tr>';
+        mCards.innerHTML = '<div class="panel" style="text-align:center; color:var(--text-muted);">Tidak ada data kegiatan.</div>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function (k) {
+        var id = escHtml(k.IDKegiatan);
+        return (
+          '<tr>' +
+            '<td><strong>' + escHtml(k.NamaKegiatan) + '</strong><br><small style="color:var(--text-muted);">' + id + '</small></td>' +
+            '<td>' + escHtml(k.Kategori) + '</td>' +
+            '<td>' + escHtml(formatTanggalIndo(k.Tanggal)) + '</td>' +
+            '<td>' + escHtml(k.PenanggungJawab || '-') + '</td>' +
+            '<td>' + (k.JumlahPeserta || 0) + '</td>' +
+            '<td>' + statusBadgeHtml(k.Status) + '</td>' +
+            '<td><div class="action-group">' +
+              '<button class="btn btn-outline btn-sm" onclick="openCmsForm(\'' + id + '\')">Edit</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="goManagePeserta(\'' + id + '\')">Peserta</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="goManageDokumentasi(\'' + id + '\')">Dok</button>' +
+              '<button class="btn btn-outline btn-sm" onclick="openDetailDrawer(\'' + id + '\')">Pratinjau</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="deleteKegiatan(\'' + id + '\')">Hapus</button>' +
+            '</div></td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      mCards.innerHTML = list.map(function (k) {
+        var id = escHtml(k.IDKegiatan);
+        return (
+          '<div class="cms-m-card">' +
+            '<div style="display:flex; justify-content:space-between;"><span class="badge badge-emerald">' + escHtml(k.Kategori) + '</span>' + statusBadgeHtml(k.Status) + '</div>' +
+            '<strong>' + escHtml(k.NamaKegiatan) + '</strong>' +
+            '<div style="font-size:12px; color:var(--text-muted);">📅 ' + escHtml(formatTanggalIndo(k.Tanggal)) + ' • 👥 ' + (k.JumlahPeserta || 0) + ' peserta</div>' +
+            '<div class="action-group">' +
+              '<button class="btn btn-outline btn-sm" onclick="openCmsForm(\'' + id + '\')">Edit</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="goManagePeserta(\'' + id + '\')">Peserta</button>' +
+              '<button class="btn btn-soft btn-sm" onclick="goManageDokumentasi(\'' + id + '\')">Dok</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="deleteKegiatan(\'' + id + '\')">Hapus</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function openCmsForm(idKegiatan) {
+      setModuleTab('kegiatan');
+      document.getElementById('kegiatanListPanel').classList.add('hidden');
+      document.getElementById('kegiatanFormPanel').classList.remove('hidden');
+
+      if (!idKegiatan) {
+        document.getElementById('cmsFormTitle').textContent = 'Tambah Kegiatan Baru';
+        document.getElementById('fIDKegiatan').value = '';
+        document.getElementById('fNamaKegiatan').value = '';
+        document.getElementById('fKategori').value = 'Seminar';
+        document.getElementById('fTanggal').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('fLokasi').value = '';
+        document.getElementById('fPenanggungJawab').value = '';
+        document.getElementById('fDeskripsi').value = '';
+        document.getElementById('fDokumentasi').value = '';
+        document.getElementById('fLaporan').value = '';
+        document.getElementById('fStatus').value = 'Rencana';
+        return;
+      }
+      var k = APP.kegiatan.find(function (x) { return x.IDKegiatan === idKegiatan; });
+      if (!k) return;
+      document.getElementById('cmsFormTitle').textContent = 'Edit Kegiatan — ' + k.IDKegiatan;
+      document.getElementById('fIDKegiatan').value = k.IDKegiatan;
+      document.getElementById('fNamaKegiatan').value = k.NamaKegiatan || '';
+      document.getElementById('fKategori').value = k.Kategori || 'Seminar';
+      document.getElementById('fTanggal').value = k.Tanggal || '';
+      document.getElementById('fLokasi').value = k.Lokasi || '';
+      document.getElementById('fPenanggungJawab').value = k.PenanggungJawab || '';
+      document.getElementById('fDeskripsi').value = k.Deskripsi || '';
+      document.getElementById('fDokumentasi').value = k.Dokumentasi || '';
+      document.getElementById('fLaporan').value = k.Laporan || '';
+      document.getElementById('fStatus').value = k.Status || 'Rencana';
+    }
+
+    function closeCmsForm() {
+      document.getElementById('kegiatanFormPanel').classList.add('hidden');
+      document.getElementById('kegiatanListPanel').classList.remove('hidden');
+    }
+
+    function submitKegiatanForm(forcedStatus) {
+      var payload = {
+        IDKegiatan: document.getElementById('fIDKegiatan').value.trim(),
+        NamaKegiatan: document.getElementById('fNamaKegiatan').value.trim(),
+        Kategori: document.getElementById('fKategori').value,
+        Tanggal: document.getElementById('fTanggal').value,
+        Lokasi: document.getElementById('fLokasi').value.trim(),
+        PenanggungJawab: document.getElementById('fPenanggungJawab').value.trim(),
+        Deskripsi: document.getElementById('fDeskripsi').value.trim(),
+        Dokumentasi: document.getElementById('fDokumentasi').value.trim(),
+        Laporan: document.getElementById('fLaporan').value.trim(),
+        Status: forcedStatus || document.getElementById('fStatus').value
+      };
+      if (!payload.NamaKegiatan) { showToast('Nama Kegiatan wajib diisi.', 'error'); return; }
+      if (!HAS_GAS) return;
+      showToast('Menyimpan kegiatan...', 'success');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast(res && res.error ? res.error : 'Gagal menyimpan.', 'error'); return; }
+          if (res.data) applyBootstrapData(res.data);
+          showToast('Kegiatan ' + res.idKegiatan + ' berhasil disimpan.', 'success');
+          closeCmsForm();
+        })
+        .withFailureHandler(function (err) { showToast('Error: ' + err.message, 'error'); })
+        .kgtSaveKegiatan(payload, APP.currentUser);
+    }
+
+    function deleteKegiatan(idKegiatan) {
+      if (!confirm('Hapus kegiatan ' + idKegiatan + ' beserta peserta dan dokumentasinya?')) return;
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast(res && res.error ? res.error : 'Gagal menghapus.', 'error'); return; }
+          if (res.data) applyBootstrapData(res.data);
+          showToast('Kegiatan berhasil dihapus.', 'success');
+        })
+        .kgtDeleteKegiatan(idKegiatan, APP.currentUser);
+    }
+
+    /* ======================== PESERTA (MULTI-SELECT + MANUAL) ======================== */
+    function populateKegiatanSelectors() {
+      var opts = APP.kegiatan.map(function (k) {
+        return '<option value="' + escHtml(k.IDKegiatan) + '">' + escHtml(k.IDKegiatan + ' — ' + k.NamaKegiatan) + '</option>';
+      }).join('') || '<option value="">Belum ada kegiatan</option>';
+      document.getElementById('pesertaKegiatanSelect').innerHTML = opts;
+      document.getElementById('dokKegiatanSelect').innerHTML = opts;
+      if (APP.selectedKegiatanId) {
+        document.getElementById('pesertaKegiatanSelect').value = APP.selectedKegiatanId;
+        document.getElementById('dokKegiatanSelect').value = APP.selectedKegiatanId;
+      }
+    }
+
+    function goManagePeserta(idKegiatan) {
+      APP.selectedKegiatanId = idKegiatan;
+      document.getElementById('pesertaKegiatanSelect').value = idKegiatan;
+      setModuleTab('peserta');
+    }
+
+    function goManageDokumentasi(idKegiatan) {
+      APP.selectedKegiatanId = idKegiatan;
+      document.getElementById('dokKegiatanSelect').value = idKegiatan;
+      setModuleTab('dokumentasi');
+    }
+
+    function setPesertaInputMode(mode, btn) {
+      document.querySelectorAll('#pesertaModeTabs .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      document.getElementById('pesertaMultiBox').classList.toggle('hidden', mode !== 'multi');
+      document.getElementById('pesertaManualBox').classList.toggle('hidden', mode !== 'manual');
+    }
+
+    function loadPesertaForSelected() {
+      var idK = document.getElementById('pesertaKegiatanSelect').value;
+      var tbody = document.getElementById('cmsPesertaBody');
+      APP.selectedNims = {};
+      APP.registeredNims = {};
+      if (!idK || !HAS_GAS) {
+        renderMhsMultiList();
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Pilih kegiatan untuk melihat peserta.</td></tr>';
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderPesertaTable(res.data.peserta || []);
+        })
+        .kgtGetKegiatanDetail(idK);
+    }
+
+    function renderPesertaTable(list) {
+      APP.registeredNims = {};
+      list.forEach(function (p) { if (p.NIM) APP.registeredNims[String(p.NIM).trim()] = true; });
+      renderMhsMultiList();
+
+      var tbody = document.getElementById('cmsPesertaBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Belum ada peserta tercatat.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (p) {
+        var nextStatus = p.StatusHadir === 'Hadir' ? 'Tidak Hadir' : 'Hadir';
+        var badge = p.StatusHadir === 'Hadir' ? '<span class="badge badge-emerald">Hadir</span>' : '<span class="badge badge-slate">Tidak Hadir</span>';
+        return (
+          '<tr>' +
+            '<td>' + escHtml(p.IDPeserta) + '</td>' +
+            '<td>' + escHtml(p.NIM || '-') + '</td>' +
+            '<td><strong>' + escHtml(p.NamaPeserta) + '</strong></td>' +
+            '<td>' + escHtml(p.Peran) + '</td>' +
+            '<td>' + badge + '</td>' +
+            '<td><small style="color:var(--text-muted);">' + escHtml(p.WaktuCatat) + '</small></td>' +
+            '<td><div class="action-group">' +
+              '<button class="btn btn-soft btn-sm" onclick="togglePesertaHadir(\'' + escHtml(p.IDPeserta) + '\',\'' + escHtml(p.IDKegiatan) + '\',\'' + escHtml(p.NamaPeserta) + '\',\'' + escHtml(p.NIM) + '\',\'' + escHtml(p.Peran) + '\',\'' + nextStatus + '\')">Ubah ke ' + nextStatus + '</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="deletePeserta(\'' + escHtml(p.IDPeserta) + '\')">Hapus</button>' +
+            '</div></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function getFilteredMahasiswa() {
+      var q = (document.getElementById('mhsSearchInput').value || '').toLowerCase().trim();
+      var ang = document.getElementById('mhsFilterAngkatan').value;
+      return (APP.mahasiswa || []).filter(function (m) {
+        if (ang !== 'Semua' && String(m.Angkatan || '') !== ang) return false;
+        if (q) {
+          var hay = (String(m.NIM || '') + ' ' + String(m.NamaMahasiswa || '')).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMhsMultiList() {
+      var container = document.getElementById('mhsMultiList');
+      var list = getFilteredMahasiswa();
+      if (!list.length) {
+        container.innerHTML = '<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:12.5px;">Tidak ada mahasiswa yang cocok.</div>';
+        updateBatchBtnText();
+        return;
+      }
+      container.innerHTML = list.map(function (m) {
+        var nim = String(m.NIM || '').trim();
+        var isReg = !!APP.registeredNims[nim];
+        var isChecked = !isReg && !!APP.selectedNims[nim];
+        return (
+          '<label class="mhs-item' + (isReg ? ' is-registered' : '') + '">' +
+            '<span class="mhs-item-left">' +
+              '<input type="checkbox" ' + (isChecked ? 'checked ' : '') + (isReg ? 'disabled ' : '') +
+                'onchange="toggleMhsSelection(\'' + escHtml(nim) + '\', this.checked)" />' +
+              '<span><div class="mhs-name">' + escHtml(m.NamaMahasiswa) + '</div><div class="mhs-sub">NIM: ' + escHtml(nim) + (m.Angkatan ? ' • Angkatan ' + escHtml(m.Angkatan) : '') + '</div></span>' +
+            '</span>' +
+            (isReg ? '<span class="badge badge-slate">Sudah terdaftar</span>' : '') +
+          '</label>'
+        );
+      }).join('');
+      updateBatchBtnText();
+    }
+
+    function toggleMhsSelection(nim, checked) {
+      if (checked) APP.selectedNims[nim] = true;
+      else delete APP.selectedNims[nim];
+      updateBatchBtnText();
+    }
+
+    function toggleSelectAllMhs(checked) {
+      getFilteredMahasiswa().forEach(function (m) {
+        var nim = String(m.NIM || '').trim();
+        if (APP.registeredNims[nim]) return;
+        if (checked) APP.selectedNims[nim] = true;
+        else delete APP.selectedNims[nim];
+      });
+      renderMhsMultiList();
+    }
+
+    function updateBatchBtnText() {
+      var count = Object.keys(APP.selectedNims).length;
+      document.getElementById('mhsSelectedSummary').textContent = count + ' mahasiswa dipilih';
+      document.getElementById('btnSimpanBatch').textContent = '+ Tambahkan Peserta Terpilih (' + count + ')';
+    }
+
+    function submitPesertaBatch() {
+      var idK = document.getElementById('pesertaKegiatanSelect').value;
+      var nims = Object.keys(APP.selectedNims);
+      if (!idK) { showToast('Pilih kegiatan terlebih dahulu.', 'error'); return; }
+      if (!nims.length) { showToast('Pilih minimal 1 mahasiswa.', 'error'); return; }
+
+      var peran = document.getElementById('pBatchPeran').value;
+      var statusHadir = document.getElementById('pBatchStatus').value;
+      var mhsMap = {};
+      APP.mahasiswa.forEach(function (m) { mhsMap[String(m.NIM).trim()] = m.NamaMahasiswa; });
+
+      var items = nims.map(function (nim) {
+        return { NIM: nim, NamaPeserta: mhsMap[nim] || '', Peran: peran, StatusHadir: statusHadir };
+      });
+      if (!HAS_GAS) return;
+      showToast('Menambahkan ' + items.length + ' peserta...', 'success');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast(res && res.error ? res.error : 'Gagal menyimpan peserta.', 'error'); return; }
+          APP.selectedNims = {};
+          document.getElementById('mhsSelectAllChk').checked = false;
+          renderPesertaTable(res.data ? res.data.peserta : []);
+          loadBootstrap();
+          showToast(res.addedCount + ' peserta ditambahkan.' + (res.skippedCount ? ' (' + res.skippedCount + ' duplikat dilewati)' : ''), 'success');
+        })
+        .kgtSavePesertaBatch({ IDKegiatan: idK, items: items }, APP.currentUser);
+    }
+
+    function lookupMahasiswaNIM() {
+      var nim = document.getElementById('pNIM').value.trim();
+      var hint = document.getElementById('pNimHint');
+      if (!nim || !HAS_GAS) return;
+      hint.textContent = 'Mencari NIM di database Mahasiswa...';
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.success && res.found) {
+            document.getElementById('pNama').value = res.namaMahasiswa;
+            hint.textContent = 'Mahasiswa ditemukan: ' + res.namaMahasiswa;
+          } else {
+            hint.textContent = 'NIM tidak ditemukan (silakan isi Nama Peserta manual).';
+          }
+        })
+        .kgtLookupMahasiswaByNIM(nim);
+    }
+
+    function submitPesertaForm() {
+      var idK = document.getElementById('pesertaKegiatanSelect').value;
+      var payload = {
+        IDKegiatan: idK,
+        NIM: document.getElementById('pNIM').value.trim(),
+        NamaPeserta: document.getElementById('pNama').value.trim(),
+        Peran: document.getElementById('pPeran').value,
+        StatusHadir: document.getElementById('pStatusHadir').value
+      };
+      if (!idK) { showToast('Pilih kegiatan terlebih dahulu.', 'error'); return; }
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast(res && res.error ? res.error : 'Gagal menyimpan peserta.', 'error'); return; }
+          document.getElementById('pNIM').value = '';
+          document.getElementById('pNama').value = '';
+          renderPesertaTable(res.data ? res.data.peserta : []);
+          loadBootstrap();
+          showToast('Peserta disimpan. Total peserta: ' + res.jumlahPeserta, 'success');
+        })
+        .kgtSavePeserta(payload, APP.currentUser);
+    }
+
+    function togglePesertaHadir(idPeserta, idK, nama, nim, peran, newStatus) {
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderPesertaTable(res.data ? res.data.peserta : []);
+          showToast('Status kehadiran diperbarui ke ' + newStatus, 'success');
+        })
+        .kgtSavePeserta({ IDPeserta: idPeserta, IDKegiatan: idK, NIM: nim, NamaPeserta: nama, Peran: peran, StatusHadir: newStatus }, APP.currentUser);
+    }
+
+    function deletePeserta(idPeserta) {
+      if (!confirm('Hapus peserta ' + idPeserta + '?')) return;
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderPesertaTable(res.data ? res.data.peserta : []);
+          loadBootstrap();
+          showToast('Peserta dihapus.', 'success');
+        })
+        .kgtDeletePeserta(idPeserta, APP.currentUser);
+    }
+
+    /* ======================== DOKUMENTASI ======================== */
+    function loadDokumentasiForSelected() {
+      var idK = document.getElementById('dokKegiatanSelect').value;
+      var grid = document.getElementById('cmsDokGallery');
+      if (!idK || !HAS_GAS) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Pilih kegiatan untuk melihat galeri dokumentasi.</div>';
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderDokumentasiGrid(res.data.dokumentasi || []);
+        })
+        .kgtGetKegiatanDetail(idK);
+    }
+
+    function renderDokumentasiGrid(list) {
+      var grid = document.getElementById('cmsDokGallery');
+      if (!list.length) {
+        grid.innerHTML = '<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Belum ada dokumentasi untuk kegiatan ini.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(function (d) {
+        var preview = d.TipeFile === 'Foto' && d.FileID
+          ? '<img src="' + driveThumbUrl(d.FileID) + '" alt="' + escHtml(d.JudulFoto) + '" />'
+          : '<span class="badge badge-emerald">' + escHtml(d.TipeFile) + '</span>';
+        return (
+          '<div class="gallery-card">' +
+            '<div class="gallery-thumb">' + preview + '</div>' +
+            '<div class="gallery-info">' +
+              '<div class="gallery-title">' + escHtml(d.JudulFoto) + '</div>' +
+              '<div style="font-size:11px; color:var(--text-muted);">' + escHtml(d.IDDokumentasi) + ' • ' + escHtml(d.TipeFile) + '</div>' +
+              '<div class="action-group" style="margin-top:auto;">' +
+                '<a class="btn btn-outline btn-sm" href="' + driveViewUrl(d.FileID) + '" target="_blank" rel="noopener">Buka</a>' +
+                '<button class="btn btn-danger btn-sm" onclick="deleteDokumentasi(\'' + escHtml(d.IDDokumentasi) + '\')">Hapus</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function submitDokumentasiForm() {
+      var idK = document.getElementById('dokKegiatanSelect').value;
+      var payload = {
+        IDKegiatan: idK,
+        JudulFoto: document.getElementById('dJudul').value.trim(),
+        FileID: document.getElementById('dFileID').value.trim(),
+        TipeFile: document.getElementById('dTipe').value
+      };
+      if (!idK || !payload.JudulFoto || !payload.FileID) { showToast('Lengkapi Kegiatan, Judul, dan File ID/URL Drive.', 'error'); return; }
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { showToast(res && res.error ? res.error : 'Gagal menyimpan dokumentasi.', 'error'); return; }
+          document.getElementById('dJudul').value = '';
+          document.getElementById('dFileID').value = '';
+          renderDokumentasiGrid(res.data ? res.data.dokumentasi : []);
+          showToast('Dokumentasi ditambahkan ke galeri.', 'success');
+        })
+        .kgtSaveDokumentasi(payload, APP.currentUser);
+    }
+
+    function deleteDokumentasi(idDok) {
+      if (!confirm('Hapus dokumentasi ' + idDok + '?')) return;
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderDokumentasiGrid(res.data ? res.data.dokumentasi : []);
+          showToast('Dokumentasi dihapus.', 'success');
+        })
+        .kgtDeleteDokumentasi(idDok, APP.currentUser);
+    }
+
+    /* ======================== STATISTIK & DRAWER & UPLOAD ======================== */
+    function renderCharts() {
+      var s = APP.stats || {};
+      var mLabels = (s.monthlyLabels && s.monthlyLabels.length) ? s.monthlyLabels : ['Belum ada'];
+      var mCounts = (s.monthlyCounts && s.monthlyCounts.length) ? s.monthlyCounts : [0];
+      var kLabels = (s.kategoriLabels && s.kategoriLabels.length) ? s.kategoriLabels : ['Belum ada'];
+      var kCounts = (s.kategoriCounts && s.kategoriCounts.length) ? s.kategoriCounts : [1];
+      var palette = ['#006837', '#16a34a', '#65a30d', '#ca8a04', '#0d9488'];
+
+      var barCtx = document.getElementById('cmsBarChart');
+      if (barCtx) {
+        if (APP.charts.bar) APP.charts.bar.destroy();
+        APP.charts.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: { labels: mLabels, datasets: [{ label: 'Jumlah Event', data: mCounts, backgroundColor: '#006837', borderRadius: 4 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      }
+      var donCtx = document.getElementById('cmsDonutChart');
+      if (donCtx) {
+        if (APP.charts.donut) APP.charts.donut.destroy();
+        APP.charts.donut = new Chart(donCtx, {
+          type: 'doughnut',
+          data: { labels: kLabels, datasets: [{ data: kCounts, backgroundColor: palette, borderWidth: 1 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 12 } } } }, cutout: '62%' }
+        });
+      }
+    }
+
+    function openDetailDrawer(idKegiatan) {
+      var backdrop = document.getElementById('detailDrawerBackdrop');
+      var body = document.getElementById('drawerBody');
+      backdrop.classList.remove('hidden');
+      body.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">Memuat pratinjau...</div>';
+      if (!HAS_GAS) return;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) { body.innerHTML = '<div style="color:var(--red);">Gagal memuat data.</div>'; return; }
+          var k = res.data.kegiatan, peserta = res.data.peserta || [], dok = res.data.dokumentasi || [];
+          document.getElementById('drawerHeaderTitle').textContent = k.IDKegiatan + ' — Pratinjau';
+          var banner = k.DokumentasiID ? '<div class="drawer-banner"><img src="' + driveThumbUrl(k.DokumentasiID) + '" alt="Poster" /></div>' : '';
+          var laporanBtn = k.LaporanID ? '<a class="btn btn-soft btn-sm" href="' + driveViewUrl(k.LaporanID) + '" target="_blank" rel="noopener">📄 Buka Laporan PDF</a>' : '';
+          body.innerHTML = banner +
+            '<div style="display:flex; gap:8px;"><span class="badge badge-emerald">' + escHtml(k.Kategori) + '</span>' + statusBadgeHtml(k.Status) + '</div>' +
+            '<h2 class="font-heading" style="font-size:20px;">' + escHtml(k.NamaKegiatan) + '</h2>' +
+            '<div style="font-size:13px; color:var(--text-muted);"><div>📅 ' + escHtml(formatTanggalIndo(k.Tanggal)) + '</div><div>📍 ' + escHtml(k.Lokasi || '-') + '</div><div>👤 ' + escHtml(k.PenanggungJawab || '-') + '</div><div>👥 ' + (k.JumlahPeserta || 0) + ' peserta • 📷 ' + dok.length + ' dokumentasi</div></div>' +
+            (laporanBtn ? '<div>' + laporanBtn + '</div>' : '') +
+            '<div><div class="form-label" style="margin-bottom:4px;">Deskripsi</div><p style="font-size:13.5px; white-space:pre-line;">' + escHtml(k.Deskripsi || '-') + '</p></div>';
+        })
+        .kgtGetKegiatanDetail(idKegiatan);
+    }
+
+    function closeDetailDrawer() { document.getElementById('detailDrawerBackdrop').classList.add('hidden'); }
+
+    function uploadDriveFile(inputEl, targetInputId) {
+      var file = inputEl.files && inputEl.files[0];
+      if (!file || !HAS_GAS) return;
+      showToast('Mengunggah "' + file.name + '" ke Google Drive...', 'success');
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var base64 = (e.target.result || '').split(',')[1] || '';
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (!res || !res.success) { showToast('Upload gagal: ' + (res && res.error ? res.error : 'Error'), 'error'); return; }
+            document.getElementById(targetInputId).value = res.fileId;
+            showToast('Berhasil diunggah! File ID: ' + res.fileId, 'success');
+          })
+          .kgtUploadFileToDrive(base64, file.name, file.type);
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
