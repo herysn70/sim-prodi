@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layanan Akademik - Kelompok 2 (SIM-PRODI)</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #15803D;
+      --bg: #F0FDF4;
+      --text: #1F2937;
+    }
+
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); }
+    .navbar-prodi { background: var(--primary); }
+    .btn-prodi { background: var(--primary); color: white; }
+    .btn-prodi:hover { background: #166534; color: white; }
+
+    .card-custom {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(21,128,61,.08);
+    }
+
+    .dashboard-card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 3px 14px rgba(21,128,61,.08);
+      transition: .2s;
+    }
+    .dashboard-card:hover { transform: translateY(-3px); }
+
+    .dashboard-icon {
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px; background: #DCFCE7; color: var(--primary); font-size: 22px;
+    }
+
+    .badge-status-Menunggu { background: #F59E0B; color: white; }
+    .badge-status-Revisi { background: #0284C7; color: white; }
+    .badge-status-Ditolak { background: #DC2626; color: white; }
+    .badge-status-Disetujui { background: #15803D; color: white; }
+
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: rgba(240,253,244,.8); backdrop-filter: blur(2px);
+      z-index: 2000; display: none; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px;
+    }
+    .loading-overlay.show { display: flex; }
+
+    .mobile-riwayat-card {
+      border: 1px solid #dcfce7; border-radius: 12px; background: white;
+      padding: 14px; box-shadow: 0 1px 6px rgba(21,128,61,.06);
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    .preview-box {
+      border: 1px dashed #86efac; background: #f0fdf4;
+      border-radius: 12px; padding: 12px;
+    }
+    .preview-img {
+      max-height: 220px; width: auto; max-width: 100%;
+      border-radius: 8px; object-fit: contain;
+    }
+
+    .konsultasi-panel {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    @media(max-width:575px) {
+      .navbar-brand { font-size: 1rem; }
+      .card-custom { padding: 1rem !important; }
+      #btnSubmitPengajuan { width: 100%; }
+    }
+
+    @media print {
+      .no-print, .navbar, .btn, #globalLoading { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="globalLoading" class="loading-overlay">
+  <div class="spinner-border text-success"></div>
+  <div id="globalLoadingText" class="small fw-semibold text-success">Memproses...</div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark navbar-prodi shadow-sm mb-4">
+  <div class="container flex-wrap gap-2">
+    <span class="navbar-brand fw-semibold mb-0">
+      <i class="bi bi-journal-check me-2"></i>Layanan Akademik <span class="badge bg-light text-success ms-1 small">Kelompok 2</span>
+    </span>
+
+    <div id="guestBar" class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-light btn-sm" onclick="openLoginModal('Staff')">
+        <i class="bi bi-shield-lock me-1"></i>Login Admin / Kaprodi / Dosen
+      </button>
+    </div>
+
+    <div id="userBar" class="d-none align-items-center gap-2 text-white">
+      <span class="small" id="userInfoText"></span>
+      <button class="btn btn-outline-light btn-sm" onclick="logoutUser()">
+        <i class="bi bi-box-arrow-right me-1"></i>Keluar
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="container pb-5">
+
+  <div id="alertBox" class="alert d-none alert-dismissible fade show" role="alert">
+    <span id="alertText"></span>
+    <button type="button" class="btn-close" onclick="hideAlert()"></button>
+  </div>
+
+  <!-- DASHBOARD STAFF -->
+  <section id="dashboardPage" class="page-section">
+    <div class="mb-4">
+      <h4 class="fw-bold">Dashboard</h4>
+      <p class="text-muted mb-0">Modul Layanan Akademik • Kelompok 2 (SIM-PRODI)</p>
+    </div>
+
+    <div class="card card-custom p-4 mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <div class="dashboard-icon"><i class="bi bi-person-circle"></i></div>
+        <div>
+          <h5 class="fw-semibold mb-1" id="dashboardName">Pengguna</h5>
+          <div class="text-muted small" id="dashboardRole">Staff</div>
+          <div class="text-muted small" id="dashboardNim"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-12">
+        <div class="card dashboard-card p-4 h-100">
+          <div class="dashboard-icon mb-3"><i class="bi bi-clock-history"></i></div>
+          <h5 class="fw-semibold" id="dashboardRiwayatTitle">Riwayat & Verifikasi Pengajuan</h5>
+          <p class="text-muted small" id="dashboardRiwayatDesc">Kelola, lihat lampiran, dan verifikasi pengajuan layanan mahasiswa.</p>
+          <button class="btn btn-prodi mt-auto align-self-start" onclick="openRiwayatPage()">
+            Lihat Riwayat <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BERANDA / HALAMAN LAYANAN (KHUSUS MAHASISWA) -->
+  <section id="layananPage" class="page-section active">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-success btn-sm d-none" id="btnBackDashboard" onclick="showPage('dashboardPage')">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <div>
+          <h5 class="fw-bold mb-0">Layanan Akademik</h5>
+          <small class="text-muted">Form pengajuan layanan & konsultasi mahasiswa</small>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-success btn-sm" onclick="handleRiwayatAccess()">
+          <i class="bi bi-clock-history me-1"></i>Riwayat & Status
+        </button>
+      </div>
+    </div>
+
+    <div class="card card-custom p-4">
+      <h5 class="fw-semibold mb-3 text-success" id="judulFormLayanan">Form Pengajuan Layanan</h5>
+
+      <form id="formPengajuan" onsubmit="submitPengajuan(event)">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-medium">NIM</label>
+            <input type="text" class="form-control" id="inputNim" placeholder="Contoh: 24310001" onblur="checkNimLookup()" required>
+            <div id="nimFeedback" class="form-text"></div>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-medium">Nama Mahasiswa</label>
+            <input type="text" class="form-control bg-light" id="inputNamaMhs" placeholder="Terisi otomatis dari NIM" readonly>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-medium">Password Akun</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="inputPasswordAkun" placeholder="Password akun Anda" autocomplete="off" required>
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('inputPasswordAkun', 'iconPasswordAkun')" title="Tampilkan/Sembunyikan">
+                <i class="bi bi-eye" id="iconPasswordAkun"></i>
+              </button>
+            </div>
+            <div class="form-text">Harus sama dengan kolom Password di sheet Users.</div>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-medium">Jenis Layanan</label>
+            <select class="form-select" id="selectJenis" required onchange="onJenisLayananChange()">
+              <option value="">-- Pilih Jenis Layanan --</option>
+            </select>
+            <div id="infoSyarat" class="form-text text-success mt-1"></div>
+          </div>
+
+          <!-- FORM KHUSUS KONSULTASI KE DOSEN -->
+          <div class="col-12 d-none" id="konsultasiSection">
+            <div class="konsultasi-panel">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-chat-dots-fill text-success fs-5"></i>
+                <div>
+                  <div class="fw-semibold text-success">Form Konsultasi Akademik ke Dosen</div>
+                  <div class="small text-muted">Isi dosen tujuan, topik, serta jadwal usulan konsultasi.</div>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-medium">Dosen Tujuan</label>
+                  <select class="form-select" id="selectDosen" onchange="onSelectDosenChange()">
+                    <option value="">-- Pilih Dosen --</option>
+                  </select>
+                  <input type="text" class="form-control mt-2 d-none" id="inputDosenManual" placeholder="Ketik nama dosen tujuan...">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-medium">Topik Konsultasi</label>
+                  <input type="text" class="form-control" id="inputTopikKonsul" placeholder="Contoh: Bimbingan KRS / Judul Tugas Akhir">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-medium">Tanggal Usulan</label>
+                  <input type="date" class="form-control" id="inputTanggalKonsul">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label fw-medium">Jam Usulan</label>
+                  <input type="time" class="form-control" id="inputJamKonsul">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM SURAT / KEBUTUHAN UMUM -->
+          <div class="col-12" id="keperluanSection">
+            <label class="form-label fw-medium" id="labelKeperluan">Keperluan</label>
+            <textarea class="form-control" id="inputKeperluan" rows="3" placeholder="Jelaskan keperluan pengajuan..." required></textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-medium" id="labelLampiran">Dokumen Persyaratan (PNG, JPG, JPEG)</label>
+
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <label class="btn btn-outline-success btn-sm mb-0" for="inputLampiranFile">
+                <i class="bi bi-upload me-1"></i>Pilih File (PNG/JPG/JPEG)
+              </label>
+
+              <label class="btn btn-outline-primary btn-sm mb-0" for="inputCameraFile">
+                <i class="bi bi-camera me-1"></i>Ambil Foto (HP)
+              </label>
+
+              <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btnClearMedia" onclick="clearSelectedMedia()">
+                <i class="bi bi-trash me-1"></i>Hapus
+              </button>
+            </div>
+
+            <input type="file" class="d-none" id="inputLampiranFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onchange="handleFileSelect(this.files[0], 'File')">
+            <input type="file" class="d-none" id="inputCameraFile" accept="image/png,image/jpeg" capture="environment" onchange="handleFileSelect(this.files[0], 'Kamera')">
+
+            <div class="form-text">
+              Format yang didukung: <strong>PNG, JPG, JPEG</strong> (maksimal 5 MB).
+            </div>
+
+            <div id="mediaPreviewBox" class="preview-box mt-2 d-none">
+              <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                <span class="small fw-semibold text-success" id="mediaInfoText"></span>
+                <span class="badge bg-success-subtle text-success" id="mediaSourceBadge">File</span>
+              </div>
+              <img id="mediaPreviewImg" src="" alt="Preview dokumen" class="preview-img d-block">
+            </div>
+          </div>
+
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-prodi px-4" id="btnSubmitPengajuan">
+              <i class="bi bi-send me-1"></i>Kirim Pengajuan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section id="riwayatPage" class="page-section">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <button class="btn btn-outline-success btn-sm" onclick="handleBackFromRiwayat()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <div>
+        <h5 class="fw-bold mb-0" id="judulRiwayat">Riwayat Pengajuan</h5>
+        <small class="text-muted">Status pengajuan, lampiran, dan catatan verifikasi</small>
+      </div>
+    </div>
+
+    <div class="card card-custom p-3 p-md-4">
+      <div class="d-flex justify-content-end gap-2 mb-3 no-print">
+        <button class="btn btn-outline-dark btn-sm d-none" id="btnCetakLaporan" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Cetak Laporan
+        </button>
+        <button class="btn btn-outline-success btn-sm" onclick="loadRiwayat()">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+      </div>
+
+      <div id="mobileRiwayatList" class="d-md-none d-flex flex-column gap-3">
+        <div class="text-center text-muted py-4">Belum ada data.</div>
+      </div>
+
+      <div class="table-responsive d-none d-md-block">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID & Tanggal</th>
+              <th>NIM</th>
+              <th>Layanan & Keperluan</th>
+              <th>Lampiran</th>
+              <th>Status</th>
+              <th>Catatan</th>
+              <th class="text-center no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRiwayat">
+            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL CEK RIWAYAT DENGAN NIM + PASSWORD -->
+<div class="modal fade" id="modalCekRiwayat" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h6 class="modal-title fw-semibold">Verifikasi Riwayat Akun</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="submitCekRiwayat(event)">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">NIM</label>
+            <input type="text" class="form-control" id="cekNimRiwayat" required placeholder="Contoh: 24310001">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="cekPasswordRiwayat" required placeholder="Masukkan Password akun Anda">
+          </div>
+          <div id="cekRiwayatAlert" class="alert alert-danger small py-2 mt-2 mb-0 d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-prodi" id="btnCekRiwayat">Buka Riwayat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN STAFF (ADMIN / KAPRODI / DOSEN) -->
+<div class="modal fade" id="modalLogin" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h6 class="modal-title fw-semibold" id="loginModalTitle">Login Admin / Kaprodi / Dosen</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="formLogin" onsubmit="handleLogin(event)">
+        <div class="modal-body">
+          <input type="hidden" id="loginExpectedRole" value="Staff">
+          <div class="mb-3">
+            <label class="form-label">UserID</label>
+            <input type="text" class="form-control" id="loginUsername" required placeholder="Contoh: USR001">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="loginPassword" required>
+          </div>
+          <div id="loginModalAlert" class="alert alert-danger small py-2 mt-2 mb-0 d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-prodi" id="btnLogin">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VERIFIKASI (KAPRODI / ADMIN - HANYA STATUS & CATATAN) -->
+<div class="modal fade" id="modalVerif" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h6 class="modal-title fw-semibold">Verifikasi Pengajuan</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="submitVerifikasi(event)">
+        <div class="modal-body">
+          <input type="hidden" id="verifId">
+          <div class="mb-3">
+            <label class="form-label">Keputusan Status</label>
+            <select class="form-select" id="verifStatus" required>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Catatan Verifikasi</label>
+            <textarea class="form-control" id="verifCatatan" rows="3" placeholder="Tuliskan catatan verifikasi..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-prodi" id="btnSimpanVerif">Simpan Keputusan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REVISI -->
+<div class="modal fade" id="modalRevisi" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h6 class="modal-title fw-semibold">Perbaiki Pengajuan</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="submitRevisi(event)">
+        <div class="modal-body">
+          <input type="hidden" id="revisiId">
+          <div class="mb-3">
+            <label class="form-label">Keperluan</label>
+            <textarea class="form-control" id="revisiKeperluan" rows="3" required></textarea>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Link Lampiran Baru</label>
+            <input type="url" class="form-control" id="revisiLampiranUrl">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSimpanRevisi">Ajukan Kembali</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  let currentUser = null;
+  let sessionToken = null;
+  let nimValid = false;
+  let verifiedStudentAuth = null;
+
+  let jenisLayananData = [];
+  let daftarDosenData = [];
+  let riwayatData = [];
+  let selectedMediaFile = null;
+  let previewObjectUrl = null;
+
+  let modalLoginObj, modalCekRiwayatObj, modalVerifObj, modalRevisiObj;
+
+  const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg'];
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+  const el = id => document.getElementById(id);
+  const escapeHtml = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const escapeAttr = v => escapeHtml(v);
+
+  function togglePasswordVisibility(inputId, iconId) {
+    const inp = el(inputId);
+    const ico = el(iconId);
+    const isPass = inp.type === 'password';
+    inp.type = isPass ? 'text' : 'password';
+    ico.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+  }
+
+  function showAlert(message, type = 'success') {
+    el('alertBox').className = `alert alert-${type} alert-dismissible fade show`;
+    el('alertBox').classList.remove('d-none');
+    el('alertText').textContent = message;
+  }
+  function hideAlert() { el('alertBox').classList.add('d-none'); }
+
+  function setModalAlert(id, msg) {
+    const box = el(id);
+    if (!box) return;
+    if (!msg) { box.classList.add('d-none'); box.textContent = ''; }
+    else { box.textContent = msg; box.classList.remove('d-none'); }
+  }
+
+  function setGlobalLoading(show, message = 'Memproses...') {
+    el('globalLoadingText').textContent = message;
+    el('globalLoading').classList.toggle('show', Boolean(show));
+  }
+
+  function setBtnLoading(button, loading, text) {
+    if (!button) return;
+    if (loading) {
+      if (!button.dataset.original) button.dataset.original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${text}`;
+    } else {
+      button.disabled = false;
+      if (button.dataset.original) button.innerHTML = button.dataset.original;
+    }
+  }
+
+  function showPage(pageId) {
+    if (pageId === 'layananPage' && currentUser && ['Admin', 'Kaprodi', 'Dosen'].includes(currentUser.role)) {
+      pageId = 'dashboardPage';
+    }
+    document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+    el(pageId).classList.add('active');
+  }
+
+  function handleBackFromRiwayat() {
+    showPage(currentUser ? 'dashboardPage' : 'layananPage');
+  }
+
+  function isKonsultasiSelected() {
+    const select = el('selectJenis');
+    const selectedText = select.options[select.selectedIndex]?.text || '';
+    return /konsultasi/i.test(selectedText) || /konsul/i.test(String(select.value || ''));
+  }
+
+  function onJenisLayananChange() {
+    const id = el('selectJenis').value;
+    const found = jenisLayananData.find(item => String(item.IDLayanan) === String(id));
+    el('infoSyarat').textContent = found ? `Syarat: ${found.SyaratDokumen || '-'}` : '';
+
+    const isKonsul = isKonsultasiSelected();
+    el('konsultasiSection').classList.toggle('d-none', !isKonsul);
+    el('selectDosen').required = isKonsul;
+    el('inputTopikKonsul').required = isKonsul;
+    el('inputTanggalKonsul').required = isKonsul;
+    onSelectDosenChange();
+
+    if (isKonsul) {
+      el('judulFormLayanan').textContent = 'Form Konsultasi Akademik ke Dosen';
+      el('labelKeperluan').textContent = 'Catatan / Pertanyaan untuk Dosen (Opsional)';
+      el('inputKeperluan').required = false;
+      el('inputKeperluan').placeholder = 'Tuliskan detail pertanyaan atau bahan diskusi...';
+      el('labelLampiran').textContent = 'Lampiran Pendukung Konsultasi (Opsional: PNG, JPG, JPEG)';
+      el('btnSubmitPengajuan').innerHTML = '<i class="bi bi-chat-dots me-1"></i>Kirim Konsultasi';
+      if (!daftarDosenData.length) loadDaftarDosen();
+    } else {
+      el('judulFormLayanan').textContent = 'Form Pengajuan Layanan';
+      el('labelKeperluan').textContent = 'Keperluan';
+      el('inputKeperluan').required = true;
+      el('inputKeperluan').placeholder = 'Jelaskan keperluan pengajuan...';
+      el('labelLampiran').textContent = 'Dokumen Persyaratan (PNG, JPG, JPEG)';
+      el('btnSubmitPengajuan').innerHTML = '<i class="bi bi-send me-1"></i>Kirim Pengajuan';
+    }
+  }
+
+  function onSelectDosenChange() {
+    const isManual = isKonsultasiSelected() && el('selectDosen').value === '__MANUAL__';
+    el('inputDosenManual').classList.toggle('d-none', !isManual);
+    el('inputDosenManual').required = isManual;
+  }
+
+  function getDosenTujuanValue() {
+    return el('selectDosen').value === '__MANUAL__'
+      ? el('inputDosenManual').value.trim()
+      : el('selectDosen').value.trim();
+  }
+
+  function loadDaftarDosen() {
+    const select = el('selectDosen');
+    select.innerHTML = '<option value="">Memuat daftar dosen...</option>';
+
+    google.script.run
+      .withSuccessHandler(rows => {
+        daftarDosenData = rows || [];
+        select.innerHTML = '<option value="">-- Pilih Dosen --</option>';
+        daftarDosenData.forEach(d => {
+          const label = d.role ? `${d.nama} (${d.role})` : d.nama;
+          select.innerHTML += `<option value="${escapeAttr(d.nama)}">${escapeHtml(label)}</option>`;
+        });
+        select.innerHTML += '<option value="__MANUAL__">Ketik nama dosen manual...</option>';
+        onSelectDosenChange();
+      })
+      .withFailureHandler(() => {
+        select.innerHTML = '<option value="">-- Pilih Dosen --</option><option value="__MANUAL__">Ketik nama dosen manual...</option>';
+        onSelectDosenChange();
+      })
+      .getDaftarDosen();
+  }
+
+  function openLoginModal(expectedRole = 'Staff') {
+    setModalAlert('loginModalAlert', '');
+    el('loginExpectedRole').value = expectedRole;
+    modalLoginObj.show();
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    setModalAlert('loginModalAlert', '');
+    const btn = el('btnLogin');
+    setBtnLoading(btn, true, 'Masuk...');
+    setGlobalLoading(true, 'Memeriksa akun...');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        setBtnLoading(btn, false);
+        setGlobalLoading(false);
+        sessionToken = res.token;
+        currentUser = res.user;
+        sessionStorage.setItem('layanan_token', sessionToken);
+        sessionStorage.setItem('layanan_user', JSON.stringify(currentUser));
+        modalLoginObj.hide();
+        el('formLogin').reset();
+        applySessionUI();
+        showPage('dashboardPage');
+        showAlert(`Selamat datang, ${currentUser.name}.`, 'success');
+      })
+      .withFailureHandler(err => {
+        setBtnLoading(btn, false);
+        setGlobalLoading(false);
+        setModalAlert('loginModalAlert', (err && err.message) || 'Gagal login.');
+      })
+      .loginUser({
+        username: el('loginUsername').value.trim(),
+        password: el('loginPassword').value,
+        expectedRole: el('loginExpectedRole').value
+      });
+  }
+
+  function logoutUser() {
+    const oldToken = sessionToken;
+    currentUser = null;
+    sessionToken = null;
+    verifiedStudentAuth = null;
+    sessionStorage.removeItem('layanan_token');
+    sessionStorage.removeItem('layanan_user');
+    if (oldToken) google.script.run.logoutUser(oldToken);
+
+    el('guestBar').classList.remove('d-none');
+    el('userBar').classList.add('d-none');
+    el('userBar').classList.remove('d-flex');
+    el('btnBackDashboard').classList.add('d-none');
+    el('btnCetakLaporan').classList.add('d-none');
+    el('inputNim').value = '';
+    el('inputNamaMhs').value = '';
+    el('inputPasswordAkun').value = '';
+    el('nimFeedback').textContent = '';
+    nimValid = false;
+    clearSelectedMedia();
+    showPage('layananPage');
+    showAlert('Anda berhasil keluar.', 'success');
+  }
+
+  function applySessionUI() {
+    if (!currentUser || !sessionToken) return;
+    el('guestBar').classList.add('d-none');
+    el('userBar').classList.remove('d-none');
+    el('userBar').classList.add('d-flex');
+    el('btnBackDashboard').classList.remove('d-none');
+    el('userInfoText').textContent = `${currentUser.name} (${currentUser.role})`;
+    el('dashboardName').textContent = currentUser.name;
+    el('dashboardRole').textContent = currentUser.role;
+    el('dashboardNim').textContent = currentUser.nim ? `NIM: ${currentUser.nim}` : '';
+    const isStaff = ['Admin', 'Kaprodi', 'Dosen'].includes(currentUser.role);
+    el('btnCetakLaporan').classList.toggle('d-none', !isStaff);
+    if (currentUser.role === 'Dosen') {
+      el('dashboardRiwayatTitle').textContent = 'Riwayat Pengajuan & Konsultasi';
+      el('dashboardRiwayatDesc').textContent = 'Lihat pengajuan mahasiswa dan lampiran pendukung.';
+    } else {
+      el('dashboardRiwayatTitle').textContent = 'Riwayat & Verifikasi Pengajuan';
+      el('dashboardRiwayatDesc').textContent = 'Kelola, lihat lampiran, dan verifikasi pengajuan layanan mahasiswa.';
+    }
+  }
+
+  function checkNimLookup() {
+    const nim = el('inputNim').value.trim();
+    const namaEl = el('inputNamaMhs');
+    const fb = el('nimFeedback');
+    nimValid = false;
+    namaEl.value = '';
+    if (!nim) { fb.textContent = ''; return; }
+
+    fb.className = 'form-text text-muted';
+    fb.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memeriksa NIM...';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.found) {
+          nimValid = true;
+          namaEl.value = res.nama || '';
+          fb.className = 'form-text text-success';
+          fb.textContent = 'NIM terdaftar.';
+        } else {
+          nimValid = false;
+          namaEl.value = '';
+          fb.className = 'form-text text-danger';
+          fb.textContent = 'NIM tidak terdaftar';
+        }
+      })
+      .withFailureHandler(() => {
+        nimValid = false;
+        namaEl.value = '';
+        fb.className = 'form-text text-danger';
+        fb.textContent = 'Gagal memeriksa NIM.';
+      })
+      .lookupMahasiswaByNim(nim);
+  }
+
+  function openLayananPage() {
+    if (currentUser && ['Admin', 'Kaprodi', 'Dosen'].includes(currentUser.role)) {
+      showPage('dashboardPage');
+      return;
+    }
+    showPage('layananPage');
+    loadJenisLayanan();
+    loadDaftarDosen();
+  }
+
+  function loadJenisLayanan() {
+    el('selectJenis').innerHTML = '<option value="">Memuat jenis layanan...</option>';
+    const authArg = sessionToken || null;
+
+    google.script.run
+      .withSuccessHandler(data => {
+        jenisLayananData = data || [];
+        const select = el('selectJenis');
+        select.innerHTML = '<option value="">-- Pilih Jenis Layanan --</option>';
+        jenisLayananData.forEach(item => {
+          select.innerHTML += `<option value="${escapeAttr(item.IDLayanan)}">${escapeHtml(item.NamaLayanan)}</option>`;
+        });
+        onJenisLayananChange();
+      })
+      .withFailureHandler(err => showAlert(err.message || 'Gagal memuat layanan.', 'danger'))
+      .getJenisLayanan(authArg);
+  }
+
+  function isValidImageFile(file) {
+    if (!file) return false;
+    const n = String(file.name || '').toLowerCase();
+    return ALLOWED_IMAGE_TYPES.includes(file.type) || n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.jpeg');
+  }
+
+  function handleFileSelect(file, sourceLabel) {
+    if (!file) return;
+    if (!isValidImageFile(file)) { showAlert('Format harus PNG, JPG, atau JPEG.', 'danger'); return; }
+    if (file.size > MAX_FILE_SIZE) { showAlert('Ukuran maksimal 5 MB.', 'danger'); return; }
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = URL.createObjectURL(file);
+    selectedMediaFile = file;
+    el('mediaInfoText').textContent = file.name;
+    el('mediaSourceBadge').textContent = sourceLabel;
+    el('mediaPreviewImg').src = previewObjectUrl;
+    el('mediaPreviewBox').classList.remove('d-none');
+    el('btnClearMedia').classList.remove('d-none');
+  }
+
+  function clearSelectedMedia() {
+    selectedMediaFile = null;
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
+    el('inputLampiranFile').value = '';
+    el('inputCameraFile').value = '';
+    el('mediaPreviewBox').classList.add('d-none');
+    el('btnClearMedia').classList.add('d-none');
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function handleRiwayatAccess() {
+    if (sessionToken && currentUser) {
+      openRiwayatPage();
+      return;
+    }
+    setModalAlert('cekRiwayatAlert', '');
+    el('cekNimRiwayat').value = el('inputNim').value.trim();
+    el('cekPasswordRiwayat').value = el('inputPasswordAkun').value.trim();
+    modalCekRiwayatObj.show();
+  }
+
+  function submitCekRiwayat(e) {
+    e.preventDefault();
+    setModalAlert('cekRiwayatAlert', '');
+    const nim = el('cekNimRiwayat').value.trim();
+    const password = el('cekPasswordRiwayat').value.trim();
+    if (!nim || !password) return;
+
+    const btn = el('btnCekRiwayat');
+    setBtnLoading(btn, true, 'Memeriksa...');
+
+    google.script.run
+      .withSuccessHandler(rows => {
+        setBtnLoading(btn, false);
+        verifiedStudentAuth = { nim, password };
+        modalCekRiwayatObj.hide();
+        showPage('riwayatPage');
+        renderRiwayat(rows || []);
+      })
+      .withFailureHandler(err => {
+        setBtnLoading(btn, false);
+        setModalAlert('cekRiwayatAlert', (err && err.message) || 'NIM atau Password tidak sesuai.');
+      })
+      .getRiwayatPengajuan({ nim, password });
+  }
+
+  function openRiwayatPage() {
+    showPage('riwayatPage');
+    loadRiwayat();
+  }
+
+  function getStatusBadge(status) {
+    const map = { 'Menunggu Verifikasi': 'Menunggu', 'Revisi': 'Revisi', 'Ditolak': 'Ditolak', 'Disetujui': 'Disetujui' };
+    return `<span class="badge badge-status-${map[status] || 'secondary'}">${escapeHtml(status || '-')}</span>`;
+  }
+
+  function renderLampiranLink(url, label = 'Lihat Lampiran') {
+    const clean = String(url || '').trim();
+    if (!clean) return '<span class="text-muted small">-</span>';
+    if (!/^https?:\/\//i.test(clean)) return '<span class="text-muted small">Link tidak valid</span>';
+    return `<a href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2"><i class="bi bi-paperclip me-1"></i>${escapeHtml(label)}</a>`;
+  }
+
+  function loadRiwayat(doneCallback) {
+    el('tbodyRiwayat').innerHTML = '<tr><td colspan="7" class="text-center py-4">Memuat data...</td></tr>';
+    el('mobileRiwayatList').innerHTML = '<div class="text-center py-4">Memuat data...</div>';
+
+    const authPayload = sessionToken || verifiedStudentAuth;
+    if (!authPayload) {
+      if (typeof doneCallback === 'function') doneCallback();
+      handleRiwayatAccess();
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(rows => {
+        renderRiwayat(rows || []);
+        if (typeof doneCallback === 'function') doneCallback();
+      })
+      .withFailureHandler(err => {
+        const msg = escapeHtml(err.message || 'Gagal memuat data.');
+        el('tbodyRiwayat').innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${msg}</td></tr>`;
+        el('mobileRiwayatList').innerHTML = `<div class="text-center text-danger py-4">${msg}</div>`;
+        if (typeof doneCallback === 'function') doneCallback();
+      })
+      .getRiwayatPengajuan(authPayload);
+  }
+
+  function renderRiwayat(rows) {
+    riwayatData = rows || [];
+    if (!riwayatData.length) {
+      el('tbodyRiwayat').innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada pengajuan.</td></tr>';
+      el('mobileRiwayatList').innerHTML = '<div class="text-center text-muted py-4">Belum ada pengajuan.</div>';
+      return;
+    }
+
+    const canVerify = currentUser && ['Admin', 'Kaprodi'].includes(currentUser.role);
+    const isStudentAuth = !currentUser && verifiedStudentAuth;
+
+    el('tbodyRiwayat').innerHTML = riwayatData.map(row => {
+      let action = '-';
+      if (canVerify) {
+        action = `<button class="btn btn-sm btn-prodi" onclick="openVerifById('${escapeAttr(row.IDPengajuan)}')">Verifikasi</button>`;
+      } else if (isStudentAuth && row.Status === 'Revisi') {
+        action = `<button class="btn btn-sm btn-primary" onclick="openRevisiById('${escapeAttr(row.IDPengajuan)}')">Perbaiki</button>`;
+      }
+
+      return `<tr>
+        <td><div class="fw-semibold small">${escapeHtml(row.IDPengajuan)}</div><div class="text-muted small">${escapeHtml(row.TanggalPengajuan)}</div></td>
+        <td class="small">${escapeHtml(row.NIM)}</td>
+        <td><div class="fw-medium small">${escapeHtml(row.NamaLayanan)}</div><div class="text-muted small">${escapeHtml(row.Keperluan)}</div></td>
+        <td>${renderLampiranLink(row.Lampiran, 'Lampiran')}</td>
+        <td>${getStatusBadge(row.Status)}</td>
+        <td class="small">${escapeHtml(row.Catatan || '-')}</td>
+        <td class="text-center no-print">${action}</td>
+      </tr>`;
+    }).join('');
+
+    el('mobileRiwayatList').innerHTML = riwayatData.map(row => `
+      <div class="mobile-riwayat-card">
+        <div class="d-flex justify-content-between mb-1">
+          <strong class="small">${escapeHtml(row.IDPengajuan)}</strong>
+          ${getStatusBadge(row.Status)}
+        </div>
+        <div class="small text-success fw-medium">${escapeHtml(row.NamaLayanan)}</div>
+        <div class="small text-muted mb-2">${escapeHtml(row.Keperluan)}</div>
+        <div class="d-flex flex-wrap gap-2">${renderLampiranLink(row.Lampiran, 'Lampiran')}</div>
+      </div>
+    `).join('');
+  }
+
+  async function submitPengajuan(e) {
+    e.preventDefault();
+    hideAlert();
+
+    const nim = el('inputNim').value.trim();
+    const password = el('inputPasswordAkun').value.trim();
+    if (!nim || !nimValid) { showAlert('NIM tidak terdaftar atau belum diperiksa.', 'danger'); return; }
+    if (!password) { showAlert('Password akun wajib diisi.', 'danger'); return; }
+
+    const isKonsul = isKonsultasiSelected();
+    const btn = el('btnSubmitPengajuan');
+    setBtnLoading(btn, true, 'Mengirim...');
+    setGlobalLoading(true, isKonsul ? 'Mengirim konsultasi...' : 'Mengirim pengajuan...');
+
+    try {
+      const authArg = sessionToken || { role: 'Mahasiswa', nim, password, name: el('inputNamaMhs').value.trim() };
+
+      if (isKonsul) {
+        const dosenNama = getDosenTujuanValue();
+        if (!dosenNama) throw new Error('Dosen tujuan wajib diisi.');
+
+        const payload = {
+          NIM: nim,
+          Password: password,
+          IDLayanan: el('selectJenis').value,
+          DosenNama: dosenNama,
+          Topik: el('inputTopikKonsul').value.trim(),
+          TanggalUsulan: el('inputTanggalKonsul').value,
+          JamUsulan: el('inputJamKonsul').value,
+          Catatan: el('inputKeperluan').value.trim()
+        };
+
+        if (selectedMediaFile) {
+          payload.lampiranName = selectedMediaFile.name;
+          payload.lampiranMime = selectedMediaFile.type || 'image/jpeg';
+          payload.lampiranBase64 = await fileToBase64(selectedMediaFile);
+        }
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setBtnLoading(btn, false);
+            setGlobalLoading(false);
+            verifiedStudentAuth = { nim, password };
+            el('formPengajuan').reset();
+            el('inputDosenManual').value = '';
+            el('infoSyarat').textContent = '';
+            clearSelectedMedia();
+            onJenisLayananChange();
+            showAlert(`Konsultasi berhasil dikirim dengan ID: ${res.IDKonsultasi}`, 'success');
+          })
+          .withFailureHandler(err => {
+            setBtnLoading(btn, false);
+            setGlobalLoading(false);
+            showAlert(err.message || 'Gagal mengirim konsultasi.', 'danger');
+          })
+          .createKonsultasi(authArg, payload);
+        return;
+      }
+
+      const payload = {
+        NIM: nim,
+        Password: password,
+        IDLayanan: el('selectJenis').value,
+        Keperluan: el('inputKeperluan').value.trim(),
+        Lampiran: ''
+      };
+
+      if (selectedMediaFile) {
+        payload.lampiranName = selectedMediaFile.name;
+        payload.lampiranMime = selectedMediaFile.type || 'image/jpeg';
+        payload.lampiranBase64 = await fileToBase64(selectedMediaFile);
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          verifiedStudentAuth = { nim, password };
+          el('formPengajuan').reset();
+          el('inputDosenManual').value = '';
+          el('infoSyarat').textContent = '';
+          clearSelectedMedia();
+          onJenisLayananChange();
+          showAlert(`Pengajuan berhasil dikirim dengan ID: ${res.IDPengajuan}`, 'success');
+        })
+        .withFailureHandler(err => {
+          setBtnLoading(btn, false);
+          setGlobalLoading(false);
+          showAlert(err.message || 'Gagal mengirim pengajuan.', 'danger');
+        })
+        .createPengajuan(authArg, payload);
+    } catch (err) {
+      setBtnLoading(btn, false);
+      setGlobalLoading(false);
+      showAlert(err.message || 'Terjadi kesalahan saat menyiapkan file.', 'danger');
+    }
+  }
+
+  function openVerifById(id) {
+    const row = riwayatData.find(item => String(item.IDPengajuan) === String(id));
+    if (!row) return;
+    el('verifId').value = row.IDPengajuan;
+    el('verifStatus').value = ['Disetujui', 'Revisi', 'Ditolak'].includes(row.Status) ? row.Status : 'Disetujui';
+    el('verifCatatan').value = row.Catatan || '';
+    modalVerifObj.show();
+  }
+
+  function submitVerifikasi(e) {
+    e.preventDefault();
+    const btn = el('btnSimpanVerif');
+    setBtnLoading(btn, true, 'Menyimpan...');
+    setGlobalLoading(true, 'Memproses verifikasi...');
+
+    const payload = {
+      IDPengajuan: el('verifId').value,
+      Status: el('verifStatus').value,
+      Catatan: el('verifCatatan').value.trim()
+    };
+
+    google.script.run
+      .withSuccessHandler(res => {
+        setBtnLoading(btn, false);
+        modalVerifObj.hide();
+        showAlert(`Pengajuan ${res.IDPengajuan} diubah ke status: ${res.Status}`, 'success');
+        loadRiwayat(() => setGlobalLoading(false));
+      })
+      .withFailureHandler(err => {
+        setBtnLoading(btn, false);
+        setGlobalLoading(false);
+        showAlert(err.message || 'Gagal menyimpan verifikasi.', 'danger');
+      })
+      .verifyPengajuan(sessionToken, payload);
+  }
+
+  function openRevisiById(id) {
+    const row = riwayatData.find(item => String(item.IDPengajuan) === String(id));
+    if (!row) return;
+    el('revisiId').value = row.IDPengajuan;
+    el('revisiKeperluan').value = row.Keperluan || '';
+    el('revisiLampiranUrl').value = row.Lampiran || '';
+    modalRevisiObj.show();
+  }
+
+  function submitRevisi(e) {
+    e.preventDefault();
+    const btn = el('btnSimpanRevisi');
+    setBtnLoading(btn, true, 'Mengirim...');
+    setGlobalLoading(true, 'Mengirim ulang pengajuan...');
+    const authArg = sessionToken || verifiedStudentAuth;
+    google.script.run
+      .withSuccessHandler(res => {
+        setBtnLoading(btn, false);
+        modalRevisiObj.hide();
+        showAlert(`Pengajuan ${res.IDPengajuan} diajukan kembali.`, 'success');
+        loadRiwayat(() => setGlobalLoading(false));
+      })
+      .withFailureHandler(err => {
+        setBtnLoading(btn, false);
+        setGlobalLoading(false);
+        showAlert(err.message || 'Gagal mengirim revisi.', 'danger');
+      })
+      .resubmitPengajuan(authArg, {
+        IDPengajuan: el('revisiId').value,
+        Keperluan: el('revisiKeperluan').value.trim(),
+        Lampiran: el('revisiLampiranUrl').value.trim()
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    modalLoginObj = new bootstrap.Modal(el('modalLogin'));
+    modalCekRiwayatObj = new bootstrap.Modal(el('modalCekRiwayat'));
+    modalVerifObj = new bootstrap.Modal(el('modalVerif'));
+    modalRevisiObj = new bootstrap.Modal(el('modalRevisi'));
+
+    const savedToken = sessionStorage.getItem('layanan_token');
+    const savedUser = sessionStorage.getItem('layanan_user');
+    if (savedToken && savedUser) {
+      try {
+        sessionToken = savedToken;
+        currentUser = JSON.parse(savedUser);
+        applySessionUI();
+      } catch (e) {
+        sessionStorage.removeItem('layanan_token');
+        sessionStorage.removeItem('layanan_user');
+      }
+    }
+    loadJenisLayanan();
+    loadDaftarDosen();
+  });
+</script>
+</body>
+</html>
